@@ -434,9 +434,9 @@ La cadena `if`/`elif` compara con cada tarea en orden. Solo la rama que coincide
 
 ### Reto opcional
 
-Recorre dos cadenas del mismo largo con `zip` y muestra cada par en una línea con la forma `1 -> A`.
+Crea `adivinar.py`: el número secreto es `7` y el programa debe repetir la pregunta hasta acertar. Si la entrada no es un número entero, avisa y vuelve a preguntar; si lo es, indica «Más alto.» o «Más bajo.» según corresponda. El método `isdigit()` de las cadenas devuelve `True` cuando todos sus caracteres son dígitos: lo usamos para validar antes de convertir con `int()`.
 
-**Criterio de aceptación:** tres líneas, de `1 -> A` a `3 -> B`.
+**Criterio de aceptación:** con las entradas `4`, `9` y `7`, el programa acierta en tres intentos y no se detiene con un `ValueError`.
 
 <details>
 <summary>Ver la solución del reto opcional</summary>
@@ -444,26 +444,51 @@ Recorre dos cadenas del mismo largo con `zip` y muestra cada par en una línea c
 #### Resolución
 
 ```python
-codigos = '123'
-etiquetas = 'AMB'
-for codigo, etiqueta in zip(codigos, etiquetas):
-    print(f'{codigo} -> {etiqueta}')
+secreto = 7
+intentos = 0
+
+while True:
+    texto = input('Adivina el número (entre 1 y 10): ').strip()
+    if not texto.isdigit():
+        print('Escribe un número entero.')
+        continue
+    numero = int(texto)
+    intentos += 1
+    if numero == secreto:
+        print(f'¡Acertaste en {intentos} intentos!')
+        break
+    elif numero < secreto:
+        print('Más alto.')
+    else:
+        print('Más bajo.')
+```
+
+Diálogo de consola:
+
+```text
+Adivina el número (entre 1 y 10): 4
+Más alto.
+Adivina el número (entre 1 y 10): 9
+Más bajo.
+Adivina el número (entre 1 y 10): 7
+¡Acertaste en 3 intentos!
 ```
 
 #### Por qué funciona
 
-`zip()` entrega un par en cada iteración: el primer carácter de `codigos` con el primero de `etiquetas`, y así sucesivamente. El `for` con dos nombres separa cada par. Ya usaste `zip` en la lección de bucles `for`; aquí sirve para recorrer dos secuencias en paralelo.
+`while True` mantiene el juego abierto y `break` lo cierra solo al acertar. `isdigit()` comprueba el texto antes de `int()`, así que una entrada como `abc` no provoca un `ValueError`: se avisa y `continue` vuelve al principio. La cadena `if`/`elif`/`else` compara con el secreto y `intentos` solo cuenta las respuestas válidas.
 
 #### Conceptos utilizados
 
-- `zip()` sobre cadenas.
-- `for` con varias variables.
-- f-strings.
+- Bucle controlado por eventos con `while True`, `break` y `continue`.
+- Validación con `isdigit()` antes de convertir.
+- Condicionales encadenados y f-strings.
 
 #### Errores habituales
 
-- Escribir `for codigo, etiqueta in codigos, etiquetas`: eso no empareja los caracteres.
-- Olvidar que `zip` se detiene cuando se agota la secuencia más corta.
+- Convertir con `int()` antes de validar: una entrada no numérica detiene el programa con un `ValueError`.
+- Olvidar `continue` después del aviso: el programa seguiría comparando un texto que no es número.
+- Contar los intentos antes de la validación: las respuestas inválidas no deberían sumar.
 
 </details>
 

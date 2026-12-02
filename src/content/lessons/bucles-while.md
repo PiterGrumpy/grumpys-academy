@@ -1,12 +1,12 @@
 ---
-title: 'Bucles `while`'
+title: 'Bucles while'
 description: 'Condición de parada, contadores, acumuladores, bucles infinitos, break y continue.'
 course: python
 unit: 'Control de flujo'
 order: 14
 ---
 
-# Bucles `while`
+# Bucles while
 
 ## Repetir mientras se cumpla una condición
 
@@ -580,7 +580,7 @@ La primera lectura se hace antes del bucle para evaluar la condición. Cada valo
 
 Criterios de revisión: condición de parada bien planteada, contador y acumulador actualizados, uso correcto de `break` y `continue`, y entradas normalizadas antes de compararlas con el centinela.
 
-**Estado:** lección «Bucles `while`», pendiente de autoevaluación. Siguiente lección: «Bucles `for`».
+**Estado:** lección «Bucles while», pendiente de autoevaluación. Siguiente lección: «Bucles for».
 
 ## Recursos
 

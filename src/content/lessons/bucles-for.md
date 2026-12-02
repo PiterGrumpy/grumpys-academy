@@ -1,12 +1,12 @@
 ---
-title: 'Bucles `for`'
+title: 'Bucles for'
 description: 'Iteración sobre cadenas y rangos, con range, enumerate y zip en situaciones sencillas.'
 course: python
 unit: 'Control de flujo'
 order: 15
 ---
 
-# Bucles `for`
+# Bucles for
 
 ## Recorrer un iterable
 
@@ -589,7 +589,7 @@ El primer bucle usa `range` porque solo necesita contar hasta tres. El segundo u
 
 Criterios de revisión: elección correcta de `range`, `enumerate` y `zip`, comprensión del fin excluido y del iterable más corto, y uso de un acumulador para el total.
 
-**Estado:** lección «Bucles `for`», pendiente de autoevaluación. Siguiente lección: «Patrones de control».
+**Estado:** lección «Bucles for», pendiente de autoevaluación. Siguiente lección: «Patrones de control».
 
 ## Recursos
 

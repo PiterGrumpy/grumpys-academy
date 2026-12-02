@@ -589,7 +589,7 @@ La primera cadena evalúa el caso más concreto —todas hechas— antes que el 
 
 Criterios de revisión: orden correcto de las ramas, indentación coherente, uso de condiciones compuestas y mensajes claros para cada situación.
 
-**Estado:** lección «Condicionales», pendiente de autoevaluación. Siguiente lección: «Bucles `while`».
+**Estado:** lección «Condicionales», pendiente de autoevaluación. Siguiente lección: «Bucles while».
 
 ## Recursos
 
