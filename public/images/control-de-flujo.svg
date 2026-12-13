@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Condicional y bucle</title>
+  <desc id="descripcion">Un condicional elige entre dos caminos según una condición; un bucle repite un bloque mientras la condición sea verdadera y termina cuando deja de cumplirse.</desc>
+  <defs>
+    <marker id="flecha-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#0f766e" />
+    </marker>
+    <marker id="flecha-violeta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#6d28d9" />
+    </marker>
+  </defs>
+
+  <rect width="640" height="360" rx="18" fill="#f6f8fb" />
+  <text x="32" y="44" fill="#17212b" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Dos formas de alterar el flujo</text>
+
+  <rect x="32" y="64" width="272" height="268" rx="12" fill="#ffffff" stroke="#d9e0e8" />
+  <path d="M32 76a12 12 0 0 1 12-12h248a12 12 0 0 1 12 12v30H32Z" fill="#e2f3f0" />
+  <text x="48" y="92" fill="#0f766e" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Condicional</text>
+  <text x="48" y="126" fill="#475569" font-family="system-ui, sans-serif" font-size="12">if / else if / else</text>
+
+  <polygon points="168,146 246,182 168,218 90,182" fill="#e2f3f0" stroke="#0f766e" stroke-width="1.5" />
+  <text x="168" y="180" fill="#0f5c8c" font-family="ui-monospace, Consolas, monospace" font-size="13" text-anchor="middle">nota &gt;= 5 ?</text>
+
+  <path d="M126 206 L104 240" fill="none" stroke="#0f766e" stroke-width="1.5" marker-end="url(#flecha-teal)" />
+  <text x="88" y="232" fill="#0f766e" font-family="system-ui, sans-serif" font-size="12" font-weight="700">Sí</text>
+  <path d="M210 206 L232 240" fill="none" stroke="#0f766e" stroke-width="1.5" marker-end="url(#flecha-teal)" />
+  <text x="238" y="232" fill="#0f766e" font-family="system-ui, sans-serif" font-size="12" font-weight="700">No</text>
+
+  <rect x="58" y="246" width="92" height="44" rx="8" fill="#e2f3f0" stroke="#0f766e" />
+  <text x="104" y="273" fill="#0f5c8c" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle">Aprobado</text>
+  <rect x="186" y="246" width="92" height="44" rx="8" fill="#e2f3f0" stroke="#0f766e" />
+  <text x="232" y="273" fill="#0f5c8c" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle">Suspenso</text>
+  <text x="48" y="316" fill="#475569" font-family="system-ui, sans-serif" font-size="12">Solo se ejecuta una rama.</text>
+
+  <rect x="336" y="64" width="272" height="268" rx="12" fill="#ffffff" stroke="#d9e0e8" />
+  <path d="M336 76a12 12 0 0 1 12-12h248a12 12 0 0 1 12 12v30H336Z" fill="#f0e9fc" />
+  <text x="352" y="92" fill="#6d28d9" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Bucle while</text>
+  <text x="352" y="126" fill="#475569" font-family="system-ui, sans-serif" font-size="12">repetir mientras se cumpla</text>
+
+  <rect x="380" y="142" width="184" height="44" rx="8" fill="#f0e9fc" stroke="#6d28d9" />
+  <text x="472" y="169" fill="#5b21b6" font-family="ui-monospace, Consolas, monospace" font-size="13" text-anchor="middle">while (condición)</text>
+
+  <path d="M472 186 L472 218" fill="none" stroke="#6d28d9" stroke-width="1.5" marker-end="url(#flecha-violeta)" />
+
+  <rect x="380" y="220" width="184" height="44" rx="8" fill="#f0e9fc" stroke="#6d28d9" />
+  <text x="472" y="247" fill="#5b21b6" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle">cuerpo del bucle</text>
+
+  <path d="M564 242 L596 242 L596 164 L568 164" fill="none" stroke="#6d28d9" stroke-width="1.5" marker-end="url(#flecha-violeta)" />
+  <text x="566" y="206" fill="#6d28d9" font-family="system-ui, sans-serif" font-size="11">repetir</text>
+
+  <path d="M472 264 L472 292" fill="none" stroke="#6d28d9" stroke-width="1.5" marker-end="url(#flecha-violeta)" />
+  <text x="352" y="312" fill="#475569" font-family="system-ui, sans-serif" font-size="12">Sale cuando la condición es FALSE.</text>
+</svg>

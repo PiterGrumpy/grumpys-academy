@@ -1,6 +1,6 @@
 ---
 title: 'Introducción a R'
-description: 'Primeros pasos con R y RStudio: variables, vectores, matrices, dataframes y listas para empezar a trabajar con datos.'
+description: 'Curso de R desde la instalación hasta el análisis de datos: vectores, dataframes, control de flujo, funciones, dplyr, gráficos y bases de datos.'
 image: '/images/r-logo.svg'
 ---
 
