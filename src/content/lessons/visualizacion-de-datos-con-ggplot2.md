@@ -1,6 +1,6 @@
 ---
 title: 'Visualización de datos con ggplot2'
-description: 'Crear histogramas, diagramas de dispersión, barras y cajas con ggplot2, ajustar los límites y guardar los gráficos.'
+description: 'Crear histogramas, diagramas de dispersión, líneas, barras y cajas con ggplot2, personalizar escalas y temas, dividir en paneles y guardar los gráficos.'
 course: r
 order: 6
 ---
@@ -56,6 +56,24 @@ print(grafico)
 ```
 
 > **Advertencia:** el signo `+` debe ir al final de la línea anterior o al principio de la siguiente. Si lo olvidas, R ejecuta solo la primera parte y el gráfico queda incompleto.
+
+### Estética global y estética local
+
+La posición de `aes()` decide a qué capas afecta una estética. Dentro de `ggplot(datos, aes(...))` la estética es **global**: vale para todas las capas del gráfico. Dentro de una función `geom_*()`, un `aes()` es **local**: solo modifica esa capa.
+
+```r
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point(aes(color = factor(cyl)))
+```
+
+Aquí `x` e `y` son globales y el color es local de la capa de puntos. Si el gráfico tuviera más capas, por ejemplo otra capa de puntos o una línea, el color local no las afectaría. En cambio, esto:
+
+```r
+ggplot(mtcars, aes(x = wt, y = mpg, color = factor(cyl))) +
+  geom_point()
+```
+
+asigna el color de forma global a todas las capas que usen color. Recuerda además que las propiedades constantes —un color fijo, un tamaño fijo— van **fuera** de `aes()`, mientras que las columnas que se traducen a una estética van **dentro**.
 
 ## Histogramas
 
@@ -116,7 +134,22 @@ ggplot(mtcars, aes(x = wt, y = mpg, color = hp)) +
   scale_color_gradient(low = '#0f5c8c', high = '#a16207')
 ```
 
-> **Advertencia:** `color = 'red'` fuera de `aes()` fija el color de todos los puntos. `aes(color = cyl)` dentro de `aes()` asigna un color distinto a cada valor de `cyl`. Confundir los dos sitios es uno de los errores más frecuentes con ggplot2.
+## Gráficos de líneas
+
+Un **gráfico de líneas** une los puntos consecutivos de una serie con `geom_line()`. Es el gráfico habitual para mostrar la evolución de una variable a lo largo del tiempo o de otra variable ordenada. Partimos de `economics`, un conjunto de ggplot2 con datos económicos mensuales de Estados Unidos:
+
+```r
+ggplot(economics, aes(x = date, y = unemploy)) +
+  geom_line(color = '#0f5c8c') +
+  labs(
+    title = 'Desempleo en Estados Unidos',
+    x = 'Fecha',
+    y = 'Personas desempleadas'
+  ) +
+  theme_minimal()
+```
+
+`date` es la fecha mensual y `unemploy` el número de personas desempleadas. `geom_line()` conecta las observaciones en el orden del eje X, así que conviene que los datos estén ordenados por esa variable; `economics` ya lo está. Para marcar también cada observación se puede añadir `geom_point()` encima de `geom_line()`. Si hay varias series en el mismo dataframe, asigna a `color` o a `group` la columna que identifica cada serie.
 
 ## Diagramas de barras
 
@@ -144,7 +177,21 @@ ggplot(mpg, aes(x = class, fill = drv)) +
   scale_fill_manual(values = c('#0f5c8c', '#0f766e', '#a16207'))
 ```
 
-> **Consejo:** si ya tienes una columna con las alturas de las barras, usa `geom_col()` en lugar de `geom_bar()`. `geom_bar()` cuenta filas; `geom_col()` usa el valor de una columna como altura.
+### Alturas ya calculadas con `geom_col()`
+
+`geom_bar()` cuenta cuántas filas hay en cada categoría y no necesita una columna para la altura. Cuando ya tienes una columna con los totales calculados, usa `geom_col()`, que toma el valor indicado en `y` como altura de cada barra:
+
+```r
+ventas = data.frame(
+  producto = c('A', 'B', 'C'),
+  total = c(120, 80, 150)
+)
+
+ggplot(ventas, aes(x = producto, y = total)) +
+  geom_col(fill = '#6d28d9')
+```
+
+Cada barra llega a la altura de `total` sin contar filas. Si usas `geom_bar()` con `y = total`, ggplot2 sigue intentando contar observaciones, así que el resultado no es el esperado; para alturas ya calculadas corresponde `geom_col()`.
 
 ## Diagramas de caja
 
@@ -198,6 +245,64 @@ ggplot(txhousing, aes(x = sales, y = volume)) +
 Las líneas unen zonas con la misma densidad estimada. Combinar puntos y curvas ayuda a ver la forma general sin perder las observaciones individuales.
 
 > **Advertencia:** `txhousing` contiene valores ausentes en `sales` y `volume`. ggplot2 elimina esas filas y muestra un aviso; añade `na.rm = TRUE` a las capas si prefieres ocultarlo.
+
+## Escalas de los ejes
+
+Además de las escalas de color, ggplot2 ofrece escalas para los ejes. `scale_x_continuous()` y `scale_y_continuous()` permiten cambiar el nombre del eje, las marcas (`breaks`) y el rango visible:
+
+```r
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  scale_x_continuous(name = 'Peso (1000 lb)', breaks = seq(2, 5, 0.5)) +
+  scale_y_continuous(name = 'Millas por galón')
+```
+
+`name` equivale a la etiqueta que se pondría con `labs()` y `breaks` indica las posiciones de las marcas del eje. Para variables categóricas se usan `scale_x_discrete()` o `scale_y_discrete()`. Cada estética tiene su familia de escalas: `scale_color_*` para el color, `scale_fill_*` para el relleno, `scale_size_*` para el tamaño, etc.
+
+## Dividir el gráfico en paneles con facetas
+
+Las **facetas** dividen un gráfico en varios paneles, uno por grupo o por combinación de grupos, manteniendo una escala común para comparar. Son una alternativa a dibujar un gráfico distinto para cada grupo.
+
+`facet_wrap()` coloca los paneles de una variable en una cuadrícula que se ajusta al espacio:
+
+```r
+ggplot(mpg, aes(x = cty)) +
+  geom_histogram(binwidth = 2) +
+  facet_wrap(~ drv)
+```
+
+`facet_grid()` organiza los paneles en filas y columnas: a la izquierda de `~` va la variable de las filas y a la derecha la de las columnas:
+
+```r
+ggplot(mpg, aes(x = cty, y = hwy)) +
+  geom_point() +
+  facet_grid(drv ~ year)
+```
+
+Si solo quieres dividir por una variable con `facet_grid()` deja el otro lado con un punto: `facet_grid(drv ~ .)` crea filas por tipo de tracción. Por defecto todos los paneles comparten las mismas escalas; el argumento `scales = 'free'` permite que cada uno ajuste las suyas.
+
+## Personalizar temas con `theme()`
+
+Además de los temas predefinidos como `theme_minimal()`, la función `theme()` permite modificar elementos concretos del aspecto sin cambiar los datos ni las escalas. Se aplica después del tema base:
+
+```r
+ggplot(mpg, aes(x = class, fill = drv)) +
+  geom_bar() +
+  labs(
+    title = 'Tipos de coche por tracción',
+    x = 'Tipo de coche',
+    y = 'Número de coches',
+    fill = 'Tracción'
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = 'bold', size = 14),
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = 'bottom'
+  )
+```
+
+`plot.title` controla el título, `axis.text.x` las etiquetas del eje X y `legend.position` la posición de la leyenda. `element_text()` ajusta propiedades del texto como negrita (`face = 'bold'`), tamaño (`size`) o inclinación (`angle`), y `hjust = 1` alinea las etiquetas giradas. Puedes consultar todos los elementos disponibles con `?theme`.
 
 ## Límites y dimensiones
 
@@ -261,11 +366,16 @@ También puedes usar el botón **Export** del panel **Plots** de RStudio para gu
 ## Resumen
 
 - ggplot2 construye gráficos con datos, `aes()` y una capa `geom_`.
+- La estética de `ggplot()` es global; la de cada `geom_*()` es local de esa capa.
 - `geom_histogram()` representa una variable continua por intervalos.
 - `geom_point()` relaciona dos variables continuas; color y tamaño pueden mapearse a columnas.
+- `geom_line()` conecta observaciones ordenadas, útil para series temporales.
 - `geom_bar()` cuenta categorías; `geom_col()` usa alturas ya calculadas.
 - `geom_boxplot()` compara distribuciones por grupos.
 - `geom_bin2d()` y `geom_density_2d()` muestran la distribución conjunta de dos variables.
+- `scale_x_continuous()`, `scale_y_continuous()`, `scale_color_*` y `scale_fill_*` ajustan ejes y colores.
+- `facet_wrap()` y `facet_grid()` dividen el gráfico en paneles por grupos.
+- `theme_minimal()` y `theme()` eligen y personalizan el aspecto del gráfico.
 - `coord_cartesian()` hace zoom y `coord_fixed()` ajusta la proporción entre ejes.
 - `ggplotly()` añade interactividad y `ggsave()` exporta el gráfico.
 
@@ -372,6 +482,82 @@ El gráfico muestra una relación creciente: a más ventas, mayor volumen total.
 - Escribir `alpha = 30` en lugar de un valor entre 0 y 1.
 - Poner `color` dentro de `aes()` sin una columna: ggplot2 buscaría una variable llamada `blue`.
 - Usar `geom_line()`: uniría los puntos en el orden de las filas, que no representa una serie temporal.
+
+</details>
+
+### Ejercicio 4. Líneas, columnas, facetas y tema personalizado (integración)
+
+1. Con `economics`, dibuja `unemploy` frente a `date` con `geom_line()`, añade el título «Desempleo en Estados Unidos» y etiquetas legibles en los ejes con `labs()`.
+2. Crea `ventas = data.frame(producto = c('A', 'B', 'C'), total = c(120, 80, 150))` y representa las alturas con `geom_col()`.
+3. Con `mpg`, haz un histograma de `cty` con `binwidth = 2` dividido en paneles por `drv` usando `facet_wrap(~ drv)`. Después crea un diagrama de dispersión de `cty` frente a `hwy` con `facet_grid(drv ~ year)`.
+4. Personaliza un diagrama de barras de `class` relleno por `drv` con `theme_minimal()` y `theme()`: título en negrita, etiquetas del eje X giradas 45 grados y leyenda en la parte inferior.
+
+<details>
+<summary>Ver la solución del ejercicio 4</summary>
+
+#### Resolución
+
+```r
+library(ggplot2)
+
+ggplot(economics, aes(x = date, y = unemploy)) +
+  geom_line(color = '#0f5c8c') +
+  labs(
+    title = 'Desempleo en Estados Unidos',
+    x = 'Fecha',
+    y = 'Personas desempleadas'
+  )
+
+ventas = data.frame(
+  producto = c('A', 'B', 'C'),
+  total = c(120, 80, 150)
+)
+
+ggplot(ventas, aes(x = producto, y = total)) +
+  geom_col(fill = '#6d28d9')
+
+ggplot(mpg, aes(x = cty)) +
+  geom_histogram(binwidth = 2) +
+  facet_wrap(~ drv)
+
+ggplot(mpg, aes(x = cty, y = hwy)) +
+  geom_point() +
+  facet_grid(drv ~ year)
+
+ggplot(mpg, aes(x = class, fill = drv)) +
+  geom_bar() +
+  labs(
+    title = 'Tipos de coche por tracción',
+    x = 'Tipo de coche',
+    y = 'Número de coches',
+    fill = 'Tracción'
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = 'bold', size = 14),
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = 'bottom'
+  )
+```
+
+#### Por qué funciona
+
+En el primer gráfico, `geom_line()` une las observaciones mensuales en el orden de `date`, que ya está ordenada. En el segundo, `geom_col()` usa directamente la columna `total` como altura porque los totales ya están calculados; no es necesario contar filas. `facet_wrap(~ drv)` crea un panel por tipo de tracción en una cuadrícula, mientras que `facet_grid(drv ~ year)` cruza las filas de `drv` con las columnas de `year`. En el último gráfico, `fill = drv` dentro de `ggplot()` es una estética global que se aplica a todas las barras y capas; `theme_minimal()` establece el aspecto base y `theme()` sobrescribe solo el título, las etiquetas del eje X y la posición de la leyenda.
+
+#### Conceptos utilizados
+
+- `geom_line()` para series temporales.
+- `geom_col()` para alturas ya calculadas.
+- `facet_wrap()` y `facet_grid()`.
+- Estética global en `ggplot()`.
+- `theme_minimal()` y personalización con `theme()` y `element_text()`.
+
+#### Errores habituales
+
+- Usar `geom_bar()` en el gráfico de ventas: contaría filas en lugar de usar `total` como altura; corresponde `geom_col()`.
+- Escribir `facet_wrap(drv)` sin la virgulilla: la fórmula correcta es `facet_wrap(~ drv)`.
+- Poner `theme()` antes de `theme_minimal()`: el tema predefinido puede sobrescribir los ajustes; aplica primero el tema base y después las personalizaciones.
+- Poner `color = 'bold'` en `theme()`: el título se modifica con `plot.title = element_text(face = 'bold')`.
 
 </details>
 

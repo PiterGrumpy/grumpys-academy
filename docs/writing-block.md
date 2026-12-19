@@ -186,6 +186,7 @@ El ejercicio debería permitir al alumno:
 10. Exportar los resultados.
 
 El ejercicio debe tener:
+
 - Enunciado.
 - Dataset de ejemplo.
 - Objetivos de aprendizaje.

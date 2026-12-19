@@ -15,39 +15,7 @@ Este capítulo presenta las tres herramientas que permiten ese control: los **op
 
 ## Operadores lógicos
 
-Los operadores lógicos combinan o niegan condiciones. Cada condición es una comparación que devuelve `TRUE` o `FALSE`, como vimos con los vectores.
-
-| Operador | Nombre | Resultado                                                        |
-| -------- | ------ | ---------------------------------------------------------------- |
-| `&`      | AND    | `TRUE` solo si **las dos** condiciones son `TRUE`                |
-| `\|`     | OR     | `TRUE` si **al menos una** condición es `TRUE`                   |
-| `!`      | NOT    | Invierte el valor: `TRUE` pasa a `FALSE` y `FALSE` pasa a `TRUE` |
-
-```r
-edad = 25
-edad > 18 & edad < 30
-edad < 18 | edad > 60
-!(edad == 25)
-```
-
-```text
-[1] TRUE
-[1] FALSE
-[1] FALSE
-```
-
-La primera expresión es `TRUE` porque se cumplen las dos comparaciones. La segunda es `FALSE` porque ninguna se cumple. La tercera niega una igualdad que era verdadera.
-
-La tabla completa de `&` y `|` ayuda a predecir resultados:
-
-| `a`   | `b`   | `a & b` | `a \| b` |
-| ----- | ----- | ------- | -------- |
-| TRUE  | TRUE  | TRUE    | TRUE     |
-| TRUE  | FALSE | FALSE   | TRUE     |
-| FALSE | TRUE  | FALSE   | TRUE     |
-| FALSE | FALSE | FALSE   | FALSE    |
-
-Estos operadores funcionan elemento a elemento sobre vectores y son la base para filtrar dataframes. Partimos de `mtcars`, que ya conocemos:
+En la lección 1 vimos que `&` (y), `|` (o) y `!` (no) combinan o niegan condiciones. La diferencia esencial para el control de flujo es que `&` y `|` trabajan elemento a elemento, mientras que `&&` y `||` devuelven un único valor lógico y se usan en condiciones sueltas como las de `if`. Por eso, para filtrar vectores o dataframes, usa las formas simples. Partimos de `mtcars`, que ya conocemos:
 
 ```r
 coches = mtcars
@@ -72,8 +40,6 @@ nrow(subset(coches, !(cyl == 6)))
 ```
 
 De los 32 coches, 7 tienen 6 cilindros, así que quedan 25.
-
-> **Advertencia:** no confundas `&` con `&&`, ni `|` con `||`. Las formas dobles solo miran el primer elemento y se usan para condiciones sueltas dentro de `if`. Para filtrar vectores o dataframes, usa las formas simples.
 
 ## Sentencias condicionales
 
@@ -116,6 +82,44 @@ if (numero > 10) {
 El orden importa. Si la primera condición fuera `numero > 5`, también sería verdadera para 7 y el programa nunca llegaría a comprobar `numero > 10`. Escribe primero las condiciones más restrictivas.
 
 > **Consejo:** deja el `else` en la misma línea que la llave de cierre del bloque anterior. Es el estilo más habitual en R y evita errores al copiar código.
+
+### Condicionales vectorizados con `ifelse()`
+
+`if` decide una sola vez y ejecuta un bloque. Cuando la decisión debe tomarse para cada elemento de un vector se usa `ifelse()`, que recibe tres argumentos: una condición, el valor si es `TRUE` y el valor si es `FALSE`:
+
+```r
+edades = c(15, 22, 17, 30)
+edades >= 18
+ifelse(edades >= 18, 'mayor de edad', 'menor de edad')
+```
+
+```text
+[1] FALSE  TRUE FALSE  TRUE
+[1] "menor de edad" "mayor de edad" "menor de edad" "mayor de edad"
+```
+
+`ifelse()` devuelve un vector de la misma longitud que la condición y es muy práctico para crear una columna nueva en un dataframe según una regla. No confundas `ifelse()` con el bloque `if`: el primero trabaja elemento a elemento y el segundo elige qué bloque de código se ejecuta.
+
+### Elegir entre varias opciones con `switch()`
+
+Cuando una variable puede tomar unos pocos valores conocidos y cada uno tiene una respuesta fija, `switch()` evita encadenar varios `else if`:
+
+```r
+dia = 'lunes'
+
+switch(
+  dia,
+  lunes = 'Inicio de semana',
+  viernes = 'Fin de semana',
+  'Día intermedio'
+)
+```
+
+```text
+[1] "Inicio de semana"
+```
+
+`switch()` compara el primer valor con las opciones con nombre y devuelve el resultado de la que coincide. La última expresión sin nombre actúa como opción por defecto si ninguna coincide. Si se omite esa opción y no hay coincidencia, `switch()` devuelve `NULL`.
 
 ## Bucle while
 
@@ -174,6 +178,28 @@ while (numero <= 10) {
 ```
 
 Cuando `numero` vale 4, `break` interrumpe el bucle y el programa continúa después del `while`.
+
+La instrucción `next` —siguiente— hace algo parecido, pero sin salir del bucle: salta el resto de la iteración actual y pasa a la siguiente:
+
+```r
+numero = 0
+
+while (numero < 6) {
+  numero = numero + 1
+  if (numero %% 2 == 0) {
+    next
+  }
+  print(numero)
+}
+```
+
+```text
+[1] 1
+[1] 3
+[1] 5
+```
+
+Cuando `numero` es par, `next` salta el `print()` y vuelve a comprobar la condición del `while`. `break` termina el bucle completo; `next` solo se salta una vuelta. Ambas instrucciones funcionan también dentro de un `for`.
 
 ## Bucle for
 
@@ -323,18 +349,174 @@ producto(2, 3, 4)
 [1] 24
 ```
 
-> **Consejo:** las variables creadas dentro de una función son **locales**: existen mientras la función se ejecuta y no modifican variables del exterior con el mismo nombre. Esto evita efectos secundarios inesperados.
-
 > **Advertencia:** `return()` no es obligatorio —R devuelve el último valor calculado—, pero escribirlo deja clara la intención y evita depender del orden de las líneas.
+
+### Ámbito de las variables
+
+Las variables creadas dentro de una función son **locales**: existen mientras la función se ejecuta y no modifican variables del exterior con el mismo nombre. Las que se crean fuera de las funciones son **globales** y duran toda la sesión o hasta que se borren. Esto evita efectos secundarios inesperados:
+
+```r
+mensaje = 'Hola global'
+
+mostrar_mensaje = function() {
+  mensaje = 'Hola local'
+  print(mensaje)
+}
+
+mostrar_mensaje()
+print(mensaje)
+```
+
+```text
+[1] "Hola local"
+[1] "Hola global"
+```
+
+Al asignar `mensaje = 'Hola local'` dentro de la función, R crea una variable local nueva; la global no cambia. Si una función lee `mensaje` sin asignarlo, R busca la variable global, pero conviene evitarlo: es más claro recibir los datos como parámetros y devolver el resultado con `return()`. R también permite modificar una variable global con `<<-`, aunque en una introducción conviene no usarlo salvo que sea imprescindible.
+
+### Funciones y scripts
+
+Un **script** es un archivo `.R` con instrucciones que se ejecutan en orden de arriba abajo cuando lo ejecutas con Source o `source()`. Una **función**, en cambio, es un bloque con nombre que no se ejecuta al definirse: solo se ejecuta cuando la llamas, puede recibir datos y devuelve un resultado. Un script puede contener varias funciones y llamarlas cuando las necesite:
+
+```r
+# Un script puede definir una función...
+doble = function(x) {
+  return(x * 2)
+}
+
+# ...y usar la función varias veces
+doble(5)
+doble(10)
+```
+
+```text
+[1] 10
+[1] 20
+```
+
+Guardar las funciones en un script permite reutilizarlas en otros scripts con `source('utilidades.R')` y probarlas por separado.
+
+### Funciones anónimas y funciones lambda
+
+Una **función anónima** es una función sin nombre. Se define en el mismo lugar donde se usa y sirve para operaciones cortas que no necesitan reutilizarse. Puedes escribirla con `function(x)` o con la forma abreviada `\(x)`, llamada **lambda**, disponible desde R 4.1:
+
+```r
+(function(x) x * 2)(4)
+(\(x) x * 2)(4)
+```
+
+```text
+[1] 8
+[1] 8
+```
+
+Los paréntesis que rodean a la definición permiten llamar a la función en el acto. En la lección 5 veremos cómo pasar funciones anónimas a otras funciones como `sapply()` para aplicarlas a cada elemento de un vector.
+
+## Errores, advertencias y depuración
+
+R distingue tres tipos de avisos según su gravedad y su utilidad:
+
+| Herramienta          | Qué hace                           | Cuándo usarla                                                     |
+| -------------------- | ---------------------------------- | ----------------------------------------------------------------- |
+| `stop('mensaje')`    | Detiene la ejecución con un error  | Ante un argumento inválido o una situación imposible de continuar |
+| `warning('mensaje')` | Muestra una advertencia y continúa | El resultado puede calcularse, pero algo resulta sospechoso       |
+| `message('mensaje')` | Muestra un mensaje informativo     | Progreso o estado que no es un problema                           |
+
+Veamos las tres en funciones pequeñas:
+
+```r
+dividir = function(a, b) {
+  if (b == 0) {
+    stop('No se puede dividir entre cero')
+  }
+  return(a / b)
+}
+
+dividir(10, 2)
+dividir(10, 0)
+```
+
+```text
+[1] 5
+Error in dividir(10, 0) : No se puede dividir entre cero
+```
+
+```r
+advertir = function(x) {
+  if (x < 0) {
+    warning('El valor es negativo')
+  }
+  return(abs(x))
+}
+
+advertir(-3)
+```
+
+```text
+[1] 3
+Aviso:
+In advertir(-3) : El valor es negativo
+```
+
+```r
+saludar = function(nombre) {
+  message('Procesando a ', nombre)
+  return(paste('Hola,', nombre))
+}
+
+saludar('Ana')
+```
+
+```text
+Procesando a Ana
+[1] "Hola, Ana"
+```
+
+`stop()` interrumpe el programa y suele ir acompañado de un `if` que detecta el problema antes de operar. `warning()` señala una situación dudosa pero permite seguir. `message()` solo informa y puede usarse para comunicar el avance de un proceso.
+
+### Leer e interpretar un mensaje de error
+
+Ante un error, R indica la operación o la llamada donde surgió y una descripción del problema. Por ejemplo:
+
+```r
+sumar = function(a, b) {
+  return(a + b)
+}
+
+sumar(2, 'tres')
+```
+
+```text
+Error en a + b: argumento no-numérico para operador binario
+Calls: print -> sumar
+```
+
+La primera línea señala la operación `a + b` y explica que uno de los operandos no es numérico. La línea `Calls` muestra el recorrido de llamadas que llevó hasta ahí. Para resolverlo, compara lo que esperabas con lo que recibió la función: `typeof(2)` es `"double"` y `typeof('tres')` es `"character"`. La solución puede ser convertir el valor con `as.numeric()` o validarlo dentro de la función con `stop()`. El texto exacto del error puede aparecer en español o en inglés según la configuración de R; la pista está en la operación señalada y en el tipo de problema.
+
+### Depuración básica
+
+**Depurar** es localizar por qué el resultado no coincide con lo esperado. Puedes empezar con estos hábitos:
+
+- Reproduce el fallo con el ejemplo más pequeño posible.
+- Revisa los valores intermedios con `print()`, `cat()` o `str()` antes de la línea sospechosa.
+- Llama a `traceback()` en la consola después de un error para ver la secuencia de llamadas.
+- Usa `debug(funcion)` para entrar paso a paso en una función; `undebug(funcion)` lo desactiva. En RStudio también puedes hacer clic en el número de línea para poner un punto de interrupción.
+- Suspende la ejecución con `browser()` en el punto conflictivo e inspecciona las variables en la consola.
+
+La clave es avanzar de una línea en una: comprobar el tipo y el valor de cada variable en lugar de reescribir todo a ciegas.
 
 ## Resumen
 
-- `&`, `|` y `!` combinan y niegan condiciones lógicas.
+- `&`, `|` y `!` combinan y niegan condiciones elemento a elemento; `&&` y `||` se usan en condiciones sueltas.
 - `if`, `else if` y `else` ejecutan un bloque según se cumplan las condiciones, en orden.
-- `while` repite mientras la condición sea verdadera; `break` permite salir antes.
-- `for` recorre los elementos de un vector, una lista o una matriz.
-- `function()` crea funciones con parámetros, valores por defecto y `return()`.
-- `...` permite recibir un número variable de argumentos.
+- `ifelse()` elige un valor para cada elemento de un vector y `switch()` elige una opción entre varios valores conocidos.
+- `while` repite mientras la condición sea verdadera; `for` recorre los elementos de un vector, una lista o una matriz.
+- `break` sale del bucle y `next` salta a la siguiente iteración.
+- `function()` crea funciones con parámetros, valores por defecto, `return()` y `...` para argumentos variables.
+- Las variables locales existen solo dentro de la función; las globales duran toda la sesión.
+- Un script guarda instrucciones que se ejecutan en orden; una función se ejecuta solo al llamarla.
+- Las funciones anónimas y las lambdas `\(x)` sirven para operaciones cortas que se usan en el mismo lugar.
+- `stop()` lanza un error, `warning()` una advertencia y `message()` un mensaje informativo; `traceback()`, `debug()` y `browser()` ayudan a depurar.
 
 ## Ejercicios
 
@@ -759,7 +941,7 @@ producto(2, 3, 4)
 
 Crea una función `es_primo()` que reciba un número entero y devuelva `TRUE` si es primo o `FALSE` si no lo es. Después, con un bucle, genera un vector `primos` con todos los números primos entre 1 y 100.
 
-**Pista:** un número es primo si solo es divisible entre 1 y entre sí mismo. Para comprobarlo basta con probar los divisores desde 2 hasta la raíz cuadrada del número.
+**Pista:** un número es primo si solo es divisible entre 1 y entre sí mismo. Para comprobarlo basta con probar los divisores desde 2 hasta la raíz cuadrada del número. `sqrt()` calcula la raíz cuadrada y `floor()` redondea hacia abajo; las veremos con detalle en la lección 5.
 
 <details>
 <summary>Ver la solución del ejercicio 10</summary>
@@ -824,6 +1006,131 @@ El segundo bucle recorre del 1 al 100 y añade al vector `primos` cada número q
 - No tratar los casos 2 y 3: el rango `2:floor(sqrt(3))` produce `2:1`, que incluye el 1 y hace que la función devuelva `FALSE`.
 - Empezar el bucle en 1: todo número sería divisible entre 1 y se marcaría como no primo.
 - Olvidar el caso de los números menores que 2.
+
+</details>
+
+### Ejercicio 11. Clasificar con ifelse, elegir con switch y saltar con next (integración)
+
+Para `edades = c(12, 18, 25, 15, 70)`, usa `ifelse()` para obtener un vector que diga `'adulta'` si la edad es 18 o más y `'menor'` en caso contrario. Después usa `switch()` con `operacion = 'multiplicar'` para elegir entre `sumar` (8 + 4), `restar` (8 - 4) y `multiplicar` (8 * 4), con `'Operación no reconocida'` como opción por defecto. Por último, recorre con `for` los números del 1 al 10 y muestra solo los que no sean múltiplos de 3 usando `next`.
+
+<details>
+<summary>Ver la solución del ejercicio 11</summary>
+
+#### Resolución
+
+```r
+edades = c(12, 18, 25, 15, 70)
+edades >= 18
+ifelse(edades >= 18, 'adulta', 'menor')
+
+operacion = 'multiplicar'
+switch(
+  operacion,
+  sumar = 8 + 4,
+  restar = 8 - 4,
+  multiplicar = 8 * 4,
+  'Operación no reconocida'
+)
+
+for (numero in 1:10) {
+  if (numero %% 3 == 0) {
+    next
+  }
+  print(numero)
+}
+```
+
+```text
+[1] FALSE  TRUE  TRUE FALSE  TRUE
+[1] "menor"  "adulta" "adulta" "menor"  "adulta"
+[1] 32
+[1] 1
+[1] 2
+[1] 4
+[1] 5
+[1] 7
+[1] 8
+[1] 10
+```
+
+#### Por qué funciona
+
+`edades >= 18` genera un vector lógico y `ifelse()` lo recorre elemento a elemento para asignar `'adulta'` o `'menor'`. `switch()` compara `'multiplicar'` con las opciones con nombre y solo evalúa la que coincide: `8 * 4` da 32. En el bucle, cuando `numero` es múltiplo de 3 el resto `numero %% 3` vale 0 y `next` salta el `print()`; el bucle continúa con el siguiente número en lugar de terminar.
+
+#### Conceptos utilizados
+
+- Condicional vectorizado con `ifelse()`.
+- Selección entre opciones con `switch()`.
+- Bucle `for` y salto de iteraciones con `next`.
+- Operador de resto `%%`.
+
+#### Errores habituales
+
+- Escribir un `if` dentro de un vector: `if (edades >= 18)` falla porque la condición tiene longitud mayor que uno; para vectores se usa `ifelse()`.
+- Olvidar la opción por defecto de `switch()`: si `operacion` no coincide con ninguna, no se obtiene el texto alternativo.
+- Poner `break` en lugar de `next`: el bucle se detendría en el primer múltiplo de 3 y no llegaría al resto.
+
+</details>
+
+### Ejercicio 12. Validar, avisar y depurar una función (resolución)
+
+Define `calcular_media(notas)` que muestre con `message()` cuántas notas ha recibido, lance un error con `stop()` si `notas` no es numérico, avise con `warning()` si hay algún valor ausente y devuelva la media ignorando los ausentes. Prueba con `c(7, 8, 6)` y `c(7, NA, 8)`, comprueba con `exists('notas')` que el parámetro no existe fuera de la función y crea una lambda `\(x) x * 3` que se llame inmediatamente con 5. Por último, llama a `calcular_media(c('7', '8'))` para ver el error y explica qué lo provoca.
+
+<details>
+<summary>Ver la solución del ejercicio 12</summary>
+
+#### Resolución
+
+```r
+calcular_media = function(notas) {
+  if (!is.numeric(notas)) {
+    stop('Las notas deben ser numéricas')
+  }
+  if (any(is.na(notas))) {
+    warning('Se ignoraron valores ausentes')
+  }
+  message('Calculando media de ', length(notas), ' notas')
+  return(mean(notas, na.rm = TRUE))
+}
+
+calcular_media(c(7, 8, 6))
+calcular_media(c(7, NA, 8))
+exists('notas')
+(\(x) x * 3)(5)
+
+calcular_media(c('7', '8'))
+```
+
+```text
+Calculando media de 3 notas
+[1] 7
+Calculando media de 3 notas
+[1] 7.5
+Aviso:
+In calcular_media(c(7, NA, 8)) : Se ignoraron valores ausentes
+[1] FALSE
+[1] 15
+Error in calcular_media(c("7", "8")) : Las notas deben ser numéricas
+```
+
+#### Por qué funciona
+
+La primera comprobación usa `!is.numeric(notas)` para detectar un argumento que no es numérico y `stop()` corta la ejecución con un mensaje claro. En la segunda llamada, `any(is.na(notas))` encuentra el ausente, `warning()` avisa pero no detiene la función y `mean(..., na.rm = TRUE)` calcula la media con los valores disponibles: `(7 + 8) / 2 = 7.5`. `message()` informa del número de notas recibidas. El parámetro `notas` es local, por eso `exists('notas')` devuelve `FALSE` fuera de la función. La lambda `(\(x) x * 3)(5)` se define y se llama en la misma línea y devuelve 15. En la última llamada, `'7'` y `'8'` son texto, `is.numeric()` es `FALSE` y `stop()` detiene el programa antes de calcular.
+
+#### Conceptos utilizados
+
+- Validación con `if` y `is.numeric()`.
+- `stop()`, `warning()` y `message()`.
+- Parámetro `na.rm = TRUE` en `mean()`.
+- Ámbito local de los parámetros.
+- Función anónima con sintaxis lambda `\(x)`.
+
+#### Errores habituales
+
+- Olvidar la negación en `!is.numeric(notas)`: la función lanzaría el error justo cuando las notas sí son numéricas.
+- Usar `warning()` cuando el cálculo no puede continuar: para detener ejecución se necesita `stop()`.
+- Calcular `mean(notas)` sin `na.rm = TRUE` después de avisar: el resultado sería `NA`.
+- Esperar que `exists('notas')` sea `TRUE`: los parámetros solo existen dentro de la llamada.
 
 </details>
 

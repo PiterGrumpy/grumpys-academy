@@ -109,11 +109,38 @@ dim(matriz)
 
 `as.matrix()` convierte el vector en una matriz de cuatro filas y una columna. `dim()` confirma sus dimensiones.
 
-> **Consejo:** cuando dudes de qué hace una función, escribe `?nombre_funcion` en la consola. La ayuda muestra los argumentos, los valores que devuelve y ejemplos que puedes ejecutar.
+> **Consejo:** cuando dudes de qué hace una función, como vimos en la lección 2, `?nombre_funcion` o `help(nombre_funcion)` abre su ayuda y `example(nombre_funcion)` ejecuta los ejemplos de la documentación.
 
-## Aplicar funciones a vectores y listas
+## Aplicar funciones a vectores, matrices y listas
 
-Muchas veces queremos aplicar la misma operación a cada elemento de una colección. Se podría escribir un bucle `for`, pero R ofrece `sapply()` y `lapply()` para hacerlo en una sola línea.
+Muchas veces queremos aplicar la misma operación a cada fila, cada columna o cada elemento de una colección. Se podría escribir un bucle `for`, pero R ofrece la **familia apply** para hacerlo en una sola línea. La función adecuada depende de la estructura de los datos.
+
+### `apply()` en matrices y dataframes
+
+`apply(X, MARGIN, FUN)` aplica `FUN` a lo largo de un margen de una matriz o un dataframe: `MARGIN = 1` recorre filas y `MARGIN = 2` recorre columnas.
+
+```r
+matriz = matrix(1:9, nrow = 3)
+matriz
+apply(matriz, 1, sum)
+apply(matriz, 2, mean)
+```
+
+```text
+     [,1] [,2] [,3]
+[1,]    1    4    7
+[2,]    2    5    8
+[3,]    3    6    9
+
+[1] 12 15 18
+[1] 2 5 8
+```
+
+`apply(matriz, 1, sum)` suma cada fila: 1 + 4 + 7, 2 + 5 + 8 y 3 + 6 + 9. `apply(matriz, 2, mean)` calcula la media de cada columna. También funciona sobre un dataframe de columnas numéricas; si mezcla textos y números, R puede convertirlo todo a carácter antes de aplicar la función, así que revisa el resultado.
+
+### `lapply()` y `sapply()` en vectores y listas
+
+`sapply()` y `lapply()` aplican una función a cada elemento de un vector o una lista:
 
 ```r
 sumar_diez = function(x) {
@@ -151,7 +178,41 @@ sapply(empleados$salario, function(x) x * 1.1)
 
 La misma idea sirve para listas heterogéneas. `lapply()` aplica la función a cada objeto y conserva la estructura de lista.
 
-> **Advertencia:** no confundas `sapply()` con `apply()`. `apply()` se usa sobre matrices o dataframes para recorrer filas o columnas; `sapply()` recorre los elementos de un vector o una lista.
+### Combinar elementos con `Map()` y `mapply()`
+
+`Map()` y `mapply()` aplican una función a dos o más vectores o listas a la vez, emparejando sus elementos por posición. `Map()` devuelve siempre una lista y `mapply()` simplifica el resultado cuando puede:
+
+```r
+sumar = function(a, b) {
+  return(a + b)
+}
+
+Map(sumar, c(1, 2, 3), c(10, 20, 30))
+mapply(sumar, c(1, 2, 3), c(10, 20, 30))
+```
+
+```text
+[[1]]
+[1] 11
+
+[[2]]
+[1] 22
+
+[[3]]
+[1] 33
+
+[1] 11 22 33
+```
+
+La primera pareja es 1 y 10, la segunda 2 y 20 y la tercera 3 y 30. `mapply()` es la versión que devuelve un vector simplificado, como `sapply()` frente a `lapply()`.
+
+| Función    | Sobre qué actúa                      | Qué devuelve                           |
+| ---------- | ------------------------------------ | -------------------------------------- |
+| `apply()`  | filas o columnas de matriz/dataframe | vector, matriz o lista según el margen |
+| `lapply()` | cada elemento de un vector o lista   | siempre una lista                      |
+| `sapply()` | cada elemento de un vector o lista   | vector simplificado si es posible      |
+| `Map()`    | varios vectores o listas a la vez    | siempre una lista                      |
+| `mapply()` | varios vectores o listas a la vez    | vector simplificado si es posible      |
 
 ## Funciones anónimas
 
@@ -228,6 +289,47 @@ max(matriz)
 La media de la matriz es 6.5 porque suma sus doce valores, 78, y divide entre 12.
 
 > **Advertencia:** si un vector contiene `NA`, `mean()` devuelve `NA`. Añade `na.rm = TRUE` para ignorar los valores ausentes: `mean(empleados$salario, na.rm = TRUE)`.
+
+## Cadenas de texto
+
+Además de las búsquedas con expresiones regulares, R incorpora funciones básicas para construir, medir y recortar texto. Ya usamos `paste()` en la lección 4; estas son las más habituales:
+
+| Función                   | Qué hace                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `paste()`                 | Une valores separándolos con un espacio o con el separador indicado en `sep` |
+| `paste0()`                | Une valores sin separador, como `paste(..., sep = '')`                       |
+| `nchar()`                 | Cuenta el número de caracteres                                               |
+| `substr()`                | Extrae una parte del texto entre dos posiciones                              |
+| `toupper()` / `tolower()` | Convierten a mayúsculas o minúsculas                                         |
+| `trimws()`                | Elimina espacios al principio y al final                                     |
+
+```r
+paste('Ana', 'Luis', 'Sofía')
+paste('Ana', 'Luis', 'Sofía', sep = ', ')
+paste0('producto_', 1:3)
+nchar('R es divertido')
+nchar(c('sol', 'luna'))
+substr('2025-01-15', 1, 4)
+substr('Hola mundo', 6, 10)
+toupper('hola')
+tolower('HOLA')
+trimws('  hola  ')
+```
+
+```text
+[1] "Ana Luis Sofía"
+[1] "Ana, Luis, Sofía"
+[1] "producto_1" "producto_2" "producto_3"
+[1] 14
+[1] 3 4
+[1] "2025"
+[1] "mundo"
+[1] "HOLA"
+[1] "hola"
+[1] "hola"
+```
+
+`paste()` y `paste0()` también vectorizan: al pasarles un vector, devuelven un texto por elemento. `substr()` empieza a contar en la posición 1 e incluye las dos posiciones indicadas, por eso `substr('Hola mundo', 6, 10)` devuelve `'mundo'`. `nchar()` devuelve la longitud de cada texto del vector.
 
 ## Expresiones regulares
 
@@ -342,16 +444,40 @@ format(momento, '%H:%M')
 
 > **Advertencia:** no compares fechas guardadas como texto. `'2025-10-01' > '2025-9-30'` compara carácter a carácter y puede dar un resultado engañoso. Convierte primero con `as.Date()`.
 
-## Manipulación de datos con dplyr
+## Paquetes en R
 
-**dplyr** es un paquete que ofrece funciones sencillas para filtrar, seleccionar, ordenar, agrupar y resumir dataframes. Se instala una sola vez y se carga en cada sesión:
+R base incluye muchas funciones, pero existen **paquetes** —colecciones de funciones, datos y documentación— que amplían sus capacidades. La mayoría se publican en **CRAN** (_Comprehensive R Archive Network_) y se instalan desde R con `install.packages()`, indicando el nombre entre comillas:
 
 ```r
 install.packages('dplyr')
+```
+
+`install.packages()` descarga e instala el paquete en tu equipo. Se ejecuta **una sola vez** por ordenador y versión de R, necesita conexión a Internet y no es necesario repetirlo cada vez que abres R.
+
+Instalar no es lo mismo que **cargar**. Para usar las funciones de un paquete en una sesión o en un script hay que cargarlo con `library()`, sin comillas:
+
+```r
 library(dplyr)
 ```
 
-Los **verbos** principales de dplyr son:
+`library()` pone el paquete a disposición de la sesión actual. Si cierras R o ejecutas otro script, tendrás que volver a cargarlo. En RStudio también puedes instalar y activar paquetes desde la pestaña **Packages**.
+
+Al cargar dplyr, R avisa de que algunas de sus funciones se llaman igual que otras de R, como `filter()` o `lag()`. Se dice que las **enmascaran**: al escribir `filter()` se usa la de dplyr. Para indicar explícitamente el paquete de una función se escribe `paquete::funcion()`:
+
+```r
+dplyr::filter(empleados, salario > 60000)
+```
+
+```text
+  nombre departamento salario
+1  Pedro       Ventas   70000
+```
+
+La forma `paquete::funcion()` evita ambigüedades y también permite usar una función concreta sin cargar el paquete completo. En la lección 7 veremos más paquetes para leer archivos y conectar con bases de datos.
+
+## Manipulación de datos con dplyr
+
+**dplyr** es un paquete que ofrece funciones sencillas para filtrar, seleccionar, ordenar, agrupar y resumir dataframes. Ya lo instalamos y cargamos en el apartado anterior; sus **verbos** principales son:
 
 | Función       | Qué hace                                   |
 | ------------- | ------------------------------------------ |
@@ -505,9 +631,33 @@ empleados %>%
 
 El resultado es un **tibble**, una variante de dataframe que se imprime con la cabecera `# A tibble` y el tipo de cada columna.
 
-> **Consejo:** dplyr escribe los nombres de las columnas sin comillas dentro de sus funciones: `filter(empleados, salario > 50000)`, no `filter(empleados, 'salario' > 50000)`.
+### Resumir varias columnas con `across()`
 
-> **Advertencia:** dplyr tiene funciones que se llaman igual que otras de R, como `filter()`. Si un paquete posterior las sobrescribe, puedes escribir `dplyr::filter()` para indicar explícitamente cuál quieres.
+Cuando quieres aplicar la misma operación a varias columnas dentro de `summarise()`, `across()` evita repetir el cálculo:
+
+```r
+ventas_equipos = data.frame(
+  equipo = c('A', 'A', 'B', 'B'),
+  enero = c(10, 20, 30, 40),
+  febrero = c(15, 25, 35, 45)
+)
+
+ventas_equipos %>%
+  group_by(equipo) %>%
+  summarise(across(c(enero, febrero), mean))
+```
+
+```text
+# A tibble: 2 × 3
+  equipo enero febrero
+  <chr>  <dbl>   <dbl>
+1 A         15      20
+2 B         35      40
+```
+
+`across(c(enero, febrero), mean)` aplica `mean()` a las dos columnas indicadas en cada grupo. En lugar de nombrarlas una a una puedes seleccionarlas por tipo, por ejemplo `across(where(is.numeric), mean)`. También funciona dentro de `mutate()` para transformar varias columnas con la misma función.
+
+> **Consejo:** dplyr escribe los nombres de las columnas sin comillas dentro de sus funciones: `filter(empleados, salario > 50000)`, no `filter(empleados, 'salario' > 50000)`.
 
 Para ver una muestra aleatoria de filas están `sample_n()` y `slice_sample()`. El resultado cambia en cada ejecución; si necesitas reproducirlo, fija la semilla con `set.seed()`.
 
@@ -545,10 +695,9 @@ El pipe no cambia el resultado: solo mejora la legibilidad. Cada paso recibe el 
 
 ## Limpieza de datos con tidyr
 
-**tidyr** es un paquete del mismo ecosistema que dplyr. Sirve para reorganizar tablas entre formato **ancho** —una columna por cada variable— y formato **largo** —una fila por cada observación—, y para separar o unir columnas.
+**tidyr** es un paquete del mismo ecosistema que dplyr. Sirve para reorganizar tablas entre formato **ancho** —una columna por cada variable— y formato **largo** —una fila por cada observación—, y para separar o unir columnas. Si aún no lo tienes instalado, ejecuta `install.packages('tidyr')`; después cárgalo en cada sesión:
 
 ```r
-install.packages('tidyr')
 library(tidyr)
 ```
 
@@ -570,32 +719,52 @@ ventas_anuales
 2  Bananas   150     140
 ```
 
-`gather()` reúne varias columnas en dos: una con el nombre de la columna original y otra con su valor.
+### Pasar de ancho a largo con `pivot_longer()`
+
+`pivot_longer()` reúne varias columnas en dos nuevas: una con el nombre de la columna original (`names_to`) y otra con su valor (`values_to`). Las columnas que se reúnen se indican en `cols`:
 
 ```r
-ventas_largas = gather(ventas_anuales, mes, ventas, enero:febrero)
+ventas_largas = pivot_longer(
+  ventas_anuales,
+  cols = c(enero, febrero),
+  names_to = 'mes',
+  values_to = 'ventas'
+)
+
 ventas_largas
 ```
 
 ```text
-  producto     mes ventas
-1 Manzanas   enero    100
-2  Bananas   enero    150
-3 Manzanas febrero    110
-4  Bananas febrero    140
+# A tibble: 4 × 3
+  producto mes     ventas
+  <chr>    <chr>    <dbl>
+1 Manzanas enero      100
+2 Manzanas febrero    110
+3 Bananas  enero      150
+4 Bananas  febrero    140
 ```
 
-`spread()` hace lo contrario: reparte una columna de claves en varias columnas.
+`cols` también acepta rangos como `enero:febrero` o la exclusión de columnas como `cols = -producto`. Cada combinación de producto y mes pasa a ser una fila, y las columnas `mes` y `ventas` recogen lo que antes estaba repartido entre columnas.
+
+### Volver al formato ancho con `pivot_wider()`
+
+`pivot_wider()` hace la operación inversa: toma los valores de una columna (`names_from`) y los reparte como nombres de nuevas columnas, rellenándolas con los valores de otra columna (`values_from`):
 
 ```r
-spread(ventas_largas, mes, ventas)
+pivot_wider(ventas_largas, names_from = mes, values_from = ventas)
 ```
 
 ```text
+# A tibble: 2 × 3
   producto enero febrero
-1  Bananas   150     140
-2 Manzanas   100     110
+  <chr>    <dbl>   <dbl>
+1 Manzanas   100     110
+2 Bananas    150     140
 ```
+
+`pivot_longer()` y `pivot_wider()` son las funciones actuales de tidyr para reorganizar tablas. Las antiguas `gather()` y `spread()` hacían operaciones equivalentes; aún funcionan, pero la documentación recomienda las funciones `pivot_*` para código nuevo.
+
+### Separar y unir columnas
 
 `separate()` divide una columna en varias usando un separador:
 
@@ -633,21 +802,22 @@ unite(codigos_separados, codigo, letra, numero, sep = '.')
 2  B.20
 ```
 
-> **Advertencia:** `sep` se interpreta como una expresión regular. Un punto sin escapar, `sep = '.'`, coincide con cualquier carácter. Para separar por un punto literal hay que escribir `sep = '\\.'`.
-
-> **Consejo:** las versiones modernas de tidyr recomiendan `pivot_longer()` y `pivot_wider()` en lugar de `gather()` y `spread()`. Las funciones antiguas siguen funcionando, pero la documentación actual las considera supersedidas y propone las nuevas para las tablas nuevas. La misma tabla larga se obtiene con `pivot_longer(ventas_anuales, cols = c(enero, febrero), names_to = 'mes', values_to = 'ventas')`.
+> **Advertencia:** en `separate()`, `sep` se interpreta como una expresión regular. Un punto sin escapar, `sep = '.'`, coincide con cualquier carácter. Para separar por un punto literal hay que escribir `sep = '\\.'`. En `unite()`, en cambio, `sep` es un texto literal: `sep = '.'` inserta exactamente un punto.
 
 ## Resumen
 
 - `seq()`, `sort()`, `rev()`, `append()`, `is.*()` y `as.*()` amplían las operaciones básicas sobre objetos.
-- `sapply()` devuelve un resultado simplificado; `lapply()` devuelve siempre una lista.
+- `apply()` recorre filas o columnas de matrices y dataframes; `sapply()` y `lapply()` recorren vectores y listas; `Map()` y `mapply()` combinan varios vectores a la vez.
+- `sapply()` y `mapply()` simplifican el resultado; `lapply()` y `Map()` devuelven siempre una lista.
 - Las funciones anónimas se definen en la misma llamada y no tienen nombre.
+- `paste()`, `paste0()`, `nchar()`, `substr()`, `toupper()`, `tolower()` y `trimws()` construyen y transforman texto.
 - `abs()`, `sum()`, `mean()`, `min()`, `max()` y `round()` son funciones matemáticas vectorizadas.
 - `grepl()` y `grep()` buscan patrones dentro de texto.
 - `as.Date()` y `strptime()` convierten texto en fechas y horas; `format()` las presenta.
-- dplyr transforma dataframes con `filter()`, `select()`, `arrange()`, `mutate()`, `group_by()` y `summarise()`.
+- Los paquetes se instalan una vez con `install.packages()` y se cargan en cada sesión con `library()`; `paquete::funcion()` indica el paquete de forma explícita.
+- dplyr transforma dataframes con `filter()`, `select()`, `arrange()`, `mutate()`, `group_by()`, `summarise()` y `across()`.
 - El pipe `%>%` encadena pasos y hace legible la secuencia.
-- tidyr reorganiza tablas con `gather()`, `spread()`, `separate()` y `unite()`.
+- tidyr reorganiza tablas con `pivot_longer()`, `pivot_wider()`, `separate()` y `unite()`.
 
 ## Ejercicios
 
@@ -787,44 +957,47 @@ datos = data.frame(
 ```r
 library(tidyr)
 
-datos_largos = gather(datos, mes, ventas, enero:marzo)
+datos_largos = pivot_longer(
+  datos,
+  cols = c(enero, febrero, marzo),
+  names_to = 'mes',
+  values_to = 'ventas'
+)
+
 datos_largos
 ```
 
 ```text
-   producto     mes ventas
-1  Manzanas   enero    100
-2   Bananas   enero    150
-3  Naranjas   enero    130
-4  Manzanas febrero    110
-5   Bananas febrero    140
-6  Naranjas febrero    130
-7  Manzanas   marzo    105
-8   Bananas   marzo    155
-9  Naranjas   marzo    125
-```
-
-Con tidyr moderno, la misma operación se escribe así:
-
-```r
-pivot_longer(datos, cols = c(enero, febrero, marzo), names_to = 'mes', values_to = 'ventas')
+# A tibble: 9 × 3
+  producto mes     ventas
+  <chr>    <chr>    <dbl>
+1 Manzanas enero      100
+2 Manzanas febrero    110
+3 Manzanas marzo      105
+4 Bananas  enero      150
+5 Bananas  febrero    140
+6 Bananas  marzo      155
+7 Naranjas enero      130
+8 Naranjas febrero    130
+9 Naranjas marzo      125
 ```
 
 #### Por qué funciona
 
-`gather()` recibe las columnas que se van a reunir —`enero:marzo`— y crea dos columnas nuevas: `mes` guarda el nombre de la columna original y `ventas` su valor. Cada combinación de producto y mes produce una fila.
+`pivot_longer()` recibe en `cols` las columnas que se van a reunir —`enero`, `febrero` y `marzo`— y crea dos columnas nuevas: `mes` guarda el nombre de la columna original y `ventas` su valor. Cada combinación de producto y mes produce una fila, por eso la tabla pasa de 3 filas y 4 columnas a 9 filas y 3 columnas.
 
 #### Conceptos utilizados
 
 - Formato ancho y formato largo.
-- `gather()` de tidyr.
-- Selección de un rango de columnas con `:`.
+- `pivot_longer()` de tidyr con `cols`, `names_to` y `values_to`.
+- Selección de varias columnas con `c()`.
 
 #### Errores habituales
 
-- Invertir el orden de los nombres: el primero recibe las claves —los meses— y el segundo los valores.
-- Incluir `producto` en el rango de columnas que se reúnen: se perdería la columna identificadora.
-- Usar `spread()` en lugar de `gather()`: haría la operación contraria.
+- Invertir `names_to` y `values_to`: los meses y los importes quedarían en columnas cambiadas.
+- Incluir `producto` en `cols`: se perdería la columna identificadora y los productos se mezclarían con los meses.
+- Usar `pivot_wider()` en lugar de `pivot_longer()`: haría la operación contraria.
+- Ejecutar solo `pivot_longer(...)` sin asignarlo a una variable: el resultado se muestra, pero no queda guardado.
 
 </details>
 
@@ -1067,6 +1240,102 @@ arrange(empleados, desc(salario))
 - Usar `order()` de R base dentro de `arrange()`: no es necesario y puede confundir.
 - Escribir `desc = salario`: `desc()` es una función que envuelve la columna.
 - Ordenar por `nombre` cuando se pide por salario.
+
+</details>
+
+### Ejercicio 10. apply, Map, cadenas y across (integración)
+
+Crea `m = matrix(1:6, nrow = 2)`, suma cada fila con `apply()` y calcula la media de cada columna. Después define `calcular_precio = function(p, d) p * d`, aplícala con `Map()` y con `mapply()` a `precios = c(100, 200, 300)` y `descuentos = c(0.9, 0.8, 0.85)`. Genera los textos `'producto_1'`, `'producto_2'` y `'producto_3'` con `paste0()`, extrae el año de `'2025-01-15'` con `substr()` y cuenta los caracteres de `c('sol', 'luna')` con `nchar()`. Por último, con `notas`, calcula la media de `matematicas` y `lengua` por equipo usando `group_by()`, `summarise()` y `across()`.
+
+```r
+notas = data.frame(
+  equipo = c('A', 'A', 'B', 'B'),
+  matematicas = c(7, 9, 6, 8),
+  lengua = c(8, 6, 7, 9)
+)
+```
+
+<details>
+<summary>Ver la solución del ejercicio 10</summary>
+
+#### Resolución
+
+```r
+library(dplyr)
+
+m = matrix(1:6, nrow = 2)
+m
+apply(m, 1, sum)
+apply(m, 2, mean)
+
+calcular_precio = function(p, d) p * d
+precios = c(100, 200, 300)
+descuentos = c(0.9, 0.8, 0.85)
+
+Map(calcular_precio, precios, descuentos)
+mapply(calcular_precio, precios, descuentos)
+
+paste0('producto_', 1:3)
+substr('2025-01-15', 1, 4)
+nchar(c('sol', 'luna'))
+
+notas = data.frame(
+  equipo = c('A', 'A', 'B', 'B'),
+  matematicas = c(7, 9, 6, 8),
+  lengua = c(8, 6, 7, 9)
+)
+
+notas %>%
+  group_by(equipo) %>%
+  summarise(across(c(matematicas, lengua), mean))
+```
+
+```text
+     [,1] [,2] [,3]
+[1,]    1    3    5
+[2,]    2    4    6
+[1]  9 12
+[1] 1.5 3.5 5.5
+
+[[1]]
+[1] 90
+
+[[2]]
+[1] 160
+
+[[3]]
+[1] 255
+
+[1]  90 160 255
+[1] "producto_1" "producto_2" "producto_3"
+[1] "2025"
+[1] 3 4
+
+# A tibble: 2 × 3
+  equipo matematicas lengua
+  <chr>        <dbl>  <dbl>
+1 A                8      7
+2 B                7      8
+```
+
+#### Por qué funciona
+
+`apply(m, 1, sum)` recorre las filas —`9` y `12`— y `apply(m, 2, mean)` recorre las columnas —`1.5`, `3.5` y `5.5`—. `Map()` y `mapply()` emparejan cada precio con su descuento: 100 × 0.9, 200 × 0.8 y 300 × 0.85; `Map()` devuelve una lista y `mapply()` el vector simplificado. `paste0()` une sin espacio el prefijo y cada número, `substr()` recorta las cuatro primeras posiciones del año y `nchar()` cuenta las letras de cada palabra. Dentro de `summarise()`, `across()` aplica `mean` a las dos columnas numéricas indicadas en cada grupo.
+
+#### Conceptos utilizados
+
+- `apply()` con márgenes por filas y columnas.
+- `Map()` y `mapply()`.
+- Funciones anónimas o propias como argumento de una función.
+- `paste0()`, `substr()` y `nchar()`.
+- `group_by()`, `summarise()` y `across()`.
+
+#### Errores habituales
+
+- Confundir los márgenes de `apply()`: con `MARGIN = 2` se obtiene un resultado por columna, no por fila.
+- Esperar que `Map()` devuelva un vector: siempre devuelve una lista; para un vector simplificado se usa `mapply()`.
+- Escribir `paste('producto_', 1:3)` sin `sep = ''`: aparecería un espacio entre `producto_` y cada número.
+- Olvidar cargar dplyr con `library(dplyr)` antes de usar `group_by()` o `across()`.
 
 </details>
 

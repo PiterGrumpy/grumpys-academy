@@ -11,6 +11,15 @@ Un vector solo admite un tipo de dato y una matriz tampoco permite mezclarlos. P
 
 Un **dataframe** es una tabla cuyas columnas pueden tener tipos distintos. Una **lista** es un contenedor más general: puede guardar vectores, matrices, dataframes o cualquier otro objeto.
 
+| Estructura | Dimensiones                        | Tipos que admite                      | Acceso principal                  |
+| ---------- | ---------------------------------- | ------------------------------------- | --------------------------------- |
+| Vector     | Una dimensión                      | Un solo tipo                          | `x[i]`                            |
+| Matriz     | Dos dimensiones (filas × columnas) | Un solo tipo                          | `m[i, j]`                         |
+| Dataframe  | Dos dimensiones (filas × columnas) | Uno distinto por columna              | `df[i, j]`, `df$col`, `df[[...]]` |
+| Lista      | Colección de elementos             | Cualquiera, distinto en cada elemento | `l[[i]]`, `l$nombre`              |
+
+Un dataframe es, en realidad, una lista de columnas de la misma longitud con forma de tabla; esa es la razón por la que comparte con las listas el acceso con `[[ ]]` y `$`.
+
 ## Crear un dataframe
 
 Partimos de tres vectores del mismo tamaño. Cada uno será una columna:
@@ -48,13 +57,43 @@ str(datos)
  $ objetivos: logi  TRUE TRUE FALSE
 ```
 
-`summary()` ofrece un resumen distinto según el tipo de columna: para el texto indica su longitud, para los números muestra mínimo, mediana y media, y para los lógicos cuenta cuántos `TRUE` y `FALSE` hay.
+`summary()` ofrece un resumen distinto según el tipo de columna: para el texto resume su longitud y variedad de valores, para los números muestra mínimo, mediana y media, y para los lógicos cuenta cuántos `TRUE` y `FALSE` hay.
 
 ```r
 summary(datos)
+summary(datos$ventas)
 ```
 
-`head()` y `tail()` muestran, respectivamente, las seis primeras y las seis últimas filas. Son útiles con tablas grandes. `nrow()`, `ncol()` y `dim()` devuelven el número de filas, de columnas y ambos a la vez.
+```text
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
+   90.0   105.0   120.0   116.7   130.0   140.0
+```
+
+`head()` y `tail()` muestran, respectivamente, las seis primeras y las seis últimas filas; puedes indicar cuántas filas quieres con el segundo argumento. Son útiles con tablas grandes. `nrow()`, `ncol()` y `dim()` devuelven el número de filas, de columnas y ambos a la vez, y `names()` devuelve los nombres de las columnas:
+
+```r
+head(datos, 2)
+tail(datos, 2)
+nrow(datos)
+ncol(datos)
+dim(datos)
+names(datos)
+```
+
+```text
+   meses ventas objetivos
+1  enero    120      TRUE
+2 febrero    140      TRUE
+
+   meses ventas objetivos
+2 febrero    140      TRUE
+3  marzo     90     FALSE
+
+[1] 3
+[1] 3
+[1] 3 3
+[1] "meses"     "ventas"    "objetivos"
+```
 
 > **Consejo:** usa `str()` siempre que recibas un dataframe nuevo. Es la forma más rápida de saber con qué tipos de datos estás trabajando.
 
@@ -117,17 +156,28 @@ datos[2, 'ventas']    # lo mismo, por nombre
 datos[, c('meses', 'objetivos')]  # dos columnas
 ```
 
-Para seleccionar una columna también está el operador `$`:
+Para seleccionar una columna también están los operadores `$` y `[[ ]]`:
 
 ```r
 datos$ventas
+datos[['ventas']]
+class(datos[['ventas']])
+datos['ventas']
+class(datos['ventas'])
 ```
 
 ```text
 [1] 120 140  90
+[1] 120 140  90
+[1] "numeric"
+   ventas
+1    120
+2    140
+3     90
+[1] "data.frame"
 ```
 
-Hay una diferencia importante: `datos$ventas` devuelve un **vector**, mientras que `datos['ventas']` devuelve un **dataframe** de una sola columna. Usa `$` cuando quieras calcular con los valores.
+Hay una diferencia importante: `datos$ventas` y `datos[['ventas']]` devuelven un **vector**, mientras que `datos['ventas']` devuelve un **dataframe** de una sola columna. Con un solo corchete conservas el contenedor; con el doble corchete extraes el objeto que hay dentro. `$` es la forma abreviada de `[[ ]]` cuando escribes el nombre de la columna. Usa `$` o `[[ ]]` cuando quieras calcular con los valores.
 
 ### Filtrar filas
 
@@ -182,6 +232,8 @@ datos[order(-datos$ventas), ]
 
 Un archivo **CSV** es un texto con valores separados por comas, ideal para intercambiar tablas. Con `write.csv()` guardamos un dataframe; con `read.csv()` lo leemos de nuevo.
 
+Los nombres como `'ventas.csv'` son **rutas relativas**: R los busca y los crea en el **directorio de trabajo**, la carpeta desde la que está trabajando. En la lección 7 veremos cómo consultarlo, cambiarlo y fijarlo con un proyecto de RStudio.
+
 ```r
 write.csv(datos, 'ventas.csv', row.names = FALSE)
 datos_leidos = read.csv('ventas.csv')
@@ -226,11 +278,42 @@ colnames(datos) = c('mes', 'total', 'logrado', 'doble')  # renombra todos
 colnames(datos)[4] = 'ventas_dobles'  # renombra solo la cuarta
 ```
 
+## Convertir columnas
+
+En la lección 1 convertimos valores individuales con `as.numeric()`, `as.character()`, `as.logical()`, etc. En un dataframe la conversión se aplica a una columna completa y se guarda el resultado en esa misma columna. Por ejemplo, al leer un archivo R puede haber guardado números o valores lógicos como texto:
+
+```r
+registro = data.frame(
+  id = c('1', '2', '3'),
+  unidades = c('10', '20', '30'),
+  activo = c('TRUE', 'FALSE', 'TRUE')
+)
+str(registro)
+
+registro$id = as.numeric(registro$id)
+registro$unidades = as.numeric(registro$unidades)
+registro$activo = as.logical(registro$activo)
+registro$grupo = as.factor(c('control', 'control', 'tratamiento'))
+str(registro)
+```
+
+```text
+'data.frame':	3 obs. of  3 variables:
+ $ id      : chr  "1" "2" "3"
+ $ unidades: chr  "10" "20" "30"
+ $ activo  : chr  "TRUE" "FALSE" "TRUE"
+'data.frame':	3 obs. of  4 variables:
+ $ id      : num  1 2 3
+ $ unidades: num  10 20 30
+ $ activo  : logi  TRUE FALSE TRUE
+ $ grupo   : Factor w/ 2 levels "control","tratamiento": 1 1 2
+```
+
+`as.factor()` convierte la columna en un factor con sus niveles, como los que vimos en la lección 2. Si un texto no se puede convertir al tipo pedido, la función devuelve `NA`, así que conviene revisar `str()` después de convertir.
+
 ## Valores ausentes
 
-Cuando un dato no está disponible, R usa `NA` —_not available_, no disponible—. No es lo mismo que cero: cero es un valor conocido, `NA` significa que falta.
-
-Para detectar valores ausentes se usa `is.na()`, que devuelve un valor lógico por elemento. `any()` indica si al menos uno de los valores es `TRUE`:
+En la lección 2 vimos que `NA` —_not available_, no disponible— representa un dato que falta. No es lo mismo que cero: cero es un valor conocido y `NA` significa que no hay dato. En un dataframe, `is.na()` devuelve una matriz de valores lógicos y `any()` indica si hay al menos uno:
 
 ```r
 any(is.na(mtcars))
@@ -240,14 +323,78 @@ any(is.na(mtcars))
 [1] FALSE
 ```
 
-Para sustituir los valores ausentes por otro valor, selecciónalos con el filtro y asígnales el nuevo valor:
+### `NA`, `NULL`, `NaN`, `Inf` y `-Inf`
+
+R tiene varios valores especiales que representan situaciones distintas:
+
+| Valor  | Significado                                     | Cómo se comprueba               | Ejemplo             |
+| ------ | ----------------------------------------------- | ------------------------------- | ------------------- |
+| `NA`   | Dato ausente                                    | `is.na()`                       | `c(1, NA)`          |
+| `NULL` | Ausencia de objeto o de valor                   | `is.null()`                     | `length(NULL)` es 0 |
+| `NaN`  | Resultado numérico no definido (_Not a Number_) | `is.nan()`; `is.na()` da `TRUE` | `0 / 0`             |
+| `Inf`  | Infinito positivo                               | `is.infinite()`                 | `1 / 0`             |
+| `-Inf` | Infinito negativo                               | `is.infinite()`                 | `-1 / 0`            |
 
 ```r
-datos_limpios = mtcars
-datos_limpios[is.na(datos_limpios)] = 0
+c(1, NA)
+length(NULL)
+is.null(NULL)
+0 / 0
+1 / 0
+-1 / 0
+is.na(NaN)
+is.nan(NaN)
+is.infinite(Inf)
 ```
 
+```text
+[1]  1 NA
+[1] 0
+[1] TRUE
+[1] NaN
+[1] Inf
+[1] -Inf
+[1] TRUE
+[1] TRUE
+[1] TRUE
+```
+
+`NA` es el ausente general y `NaN` es un tipo especial de ausente numérico: por eso `is.na(NaN)` devuelve `TRUE`, mientras que `is.nan()` solo reconoce `NaN`. `NULL` no es un dato ausente dentro de una tabla, sino la ausencia de un objeto; por eso asignar `NULL` a una columna la elimina. `Inf` y `-Inf` aparecen cuando una operación numérica supera el límite representable o divide por cero.
+
 > **Advertencia:** las comparaciones con `NA` devuelven `NA`, no `TRUE` ni `FALSE`. Por eso no basta con escribir `datos == NA`; usa siempre `is.na()`.
+
+### Tratamiento básico de valores ausentes
+
+Ante un valor ausente hay varias opciones: ignorarlo en un cálculo con `na.rm = TRUE`, eliminar las filas incompletas con `na.omit()` o sustituirlo por un valor. Estas tres posibilidades se ven en un ejemplo pequeño:
+
+```r
+pedidos = data.frame(
+  producto = c('A', 'B', 'C'),
+  unidades = c(10, NA, 6)
+)
+
+mean(pedidos$unidades)
+mean(pedidos$unidades, na.rm = TRUE)
+na.omit(pedidos)
+
+pedidos_reemplazado = pedidos
+pedidos_reemplazado$unidades[is.na(pedidos_reemplazado$unidades)] = 0
+pedidos_reemplazado
+```
+
+```text
+[1] NA
+[1] 8
+  producto unidades
+1        A       10
+3        C        6
+  producto unidades
+1        A       10
+2        B        0
+3        C        6
+```
+
+`mean()` devuelve `NA` si no se le pide ignorar los ausentes; con `na.rm = TRUE` calcula la media de 10 y 6. `na.omit()` devuelve una tabla sin las filas que contienen algún `NA` y `pedidos_reemplazado` sustituye solo la posición ausente de `unidades`. Sustituir por 0, por la media o eliminar la fila depende del contexto: un ausente no siempre significa cero. En la práctica conviene elegir la opción y dejar constancia de ella en el script.
 
 ## Listas
 
@@ -296,16 +443,63 @@ class(tabla)
 [1] "data.frame"
 ```
 
+### Listas anidadas
+
+Una lista puede contener otra lista dentro. Para llegar al elemento interno encadena `$` o `[[ ]]`:
+
+```r
+curso = list(
+  nombre = 'R básico',
+  temas = c('vectores', 'dataframes', 'gráficos'),
+  detalles = list(horas = 20, nivel = 'inicial')
+)
+
+curso[['nombre']]
+curso$detalles$horas
+curso[['detalles']][['horas']]
+```
+
+```text
+[1] "R básico"
+[1] 20
+[1] 20
+```
+
+### Modificar elementos de una lista
+
+Igual que en un dataframe, se asigna un valor nuevo a la posición o al nombre que se quiere cambiar. Puedes modificar un elemento interno, añadir uno nuevo y eliminar uno asignando `NULL`:
+
+```r
+curso$detalles$horas = 25
+curso$activo = TRUE
+curso$detalles$nivel = NULL
+str(curso)
+```
+
+```text
+List of 4
+ $ nombre  : chr "R básico"
+ $ temas   : chr [1:3] "vectores" "dataframes" "gráficos"
+ $ detalles:List of 1
+  ..$ horas: num 25
+ $ activo  : logi TRUE
+```
+
+`curso$activo = TRUE` crea el elemento porque aún no existía. `curso$detalles$nivel = NULL` elimina el elemento `nivel` de la lista interna sin afectar al resto.
+
 ## Resumen
 
 - `data.frame()` crea tablas con columnas de tipos distintos; `str()` y `summary()` las describen.
+- Un vector, una matriz, un dataframe y una lista se distinguen por sus dimensiones y por si admiten tipos distintos en cada posición o columna.
 - `is.data.frame()` comprueba si un objeto es un dataframe y devuelve `TRUE` o `FALSE`.
 - `data()` muestra los conjuntos de datos incluidos, como `AirPassengers` y `mtcars`.
 - `[fila, columna]`, `$`, `subset()` y `order()` permiten seleccionar, filtrar y ordenar.
+- `[[ ]]` extrae el objeto que hay dentro; `[ ]` conserva el contenedor, por ejemplo un dataframe de una sola columna.
 - `write.csv()` y `read.csv()` guardan y leen tablas; `row.names = FALSE` evita una columna extra.
-- `rbind()` añade filas; asignar a `$` crea o reemplaza columnas.
-- `NA` representa un dato ausente y se detecta con `is.na()`.
-- `list()` agrupa objetos distintos; `[[ ]]` y `$` extraen su contenido.
+- `rbind()` añade filas; asignar a `$` crea o reemplaza columnas, y asignar `NULL` las elimina.
+- `as.numeric()`, `as.logical()`, `as.factor()` y las demás funciones `as.*` convierten columnas completas.
+- `NA`, `NULL`, `NaN`, `Inf` y `-Inf` representan situaciones distintas; `is.na()` detecta ausentes, `na.rm = TRUE` los ignora en cálculos y `na.omit()` elimina filas incompletas.
+- `list()` agrupa objetos distintos; `[[ ]]` y `$` extraen su contenido, también en listas anidadas, y se pueden modificar o eliminar sus elementos.
 
 ## Ejercicios
 
@@ -549,6 +743,64 @@ List of 3
 
 - Usar `c()` en lugar de `list()`: todos los valores se convertirían en texto.
 - Usar `[ ]` en vez de `[[ ]]`: el resultado sería una lista, no el vector.
+
+</details>
+
+### Ejercicio 7. Lista anidada y modificación (integración)
+
+Crea una lista `curso` con `nombre = 'R básico'`, `temas = c('vectores', 'dataframes', 'gráficos')` y una lista interna `detalles = list(horas = 20, nivel = 'inicial')`. Muestra el nombre y las horas accediendo por nombre. Después cambia las horas a 25, añade `activo = TRUE`, elimina `nivel` asignando `NULL`, revisa la estructura con `str()` y muestra los nombres con `names()`.
+
+<details>
+<summary>Ver la solución del ejercicio 7</summary>
+
+#### Resolución
+
+```r
+curso = list(
+  nombre = 'R básico',
+  temas = c('vectores', 'dataframes', 'gráficos'),
+  detalles = list(horas = 20, nivel = 'inicial')
+)
+
+curso[['nombre']]
+curso$detalles$horas
+
+curso$detalles$horas = 25
+curso$activo = TRUE
+curso$detalles$nivel = NULL
+
+str(curso)
+names(curso)
+```
+
+```text
+[1] "R básico"
+[1] 20
+List of 4
+ $ nombre  : chr "R básico"
+ $ temas   : chr [1:3] "vectores" "dataframes" "gráficos"
+ $ detalles:List of 1
+  ..$ horas: num 25
+ $ activo  : logi TRUE
+[1] "nombre"   "temas"    "detalles" "activo"
+```
+
+#### Por qué funciona
+
+`list()` admite otro `list()` como elemento, por eso `curso$detalles$horas` encadena dos accesos `$` hasta la horas internas. Al asignar un valor nuevo en esa misma ruta se modifica solo ese elemento. `curso$activo = TRUE` añade una clave que no existía y `curso$detalles$nivel = NULL` elimina la clave `nivel` de la lista anidada. `str()` confirma la nueva estructura y `names()` los nombres de primer nivel.
+
+#### Conceptos utilizados
+
+- Listas anidadas.
+- Acceso con `$` y `[[ ]]`.
+- Modificación, adición y eliminación de elementos con `NULL`.
+- Inspección con `str()` y `names()`.
+
+#### Errores habituales
+
+- Escribir `curso$detalles$horas = 25` y después consultar `curso$horas`: las horas viven dentro de `detalles`, no en el primer nivel.
+- Intentar borrar un elemento con `curso$activo = NA`: eso guarda un ausente en lugar de eliminar la clave; para eliminarla se usa `NULL`.
+- Usar `[['detalles']]$horas` sin encadenar correctamente los corchetes: primero se extrae la lista interna y después se accede a su elemento con `$`.
 
 </details>
 

@@ -9,7 +9,7 @@ order: 2
 
 Hasta ahora cada variable guardaba un solo valor. Para trabajar con datos necesitamos agrupar muchos valores en un mismo objeto. Veremos dos estructuras: el **vector**, una fila de valores del mismo tipo, y la **matriz**, una tabla de filas y columnas.
 
-Todo lo que vimos sobre `class()` y los tipos numérico, lógico y carácter sigue aplicando aquí.
+Todo lo que vimos sobre `class()`, `typeof()` y los tipos básicos sigue aplicando aquí.
 
 ![Esquema comparativo de un vector como fila de celdas y una matriz como tabla de filas y columnas](/images/vectores-matrices.svg)
 
@@ -46,6 +46,32 @@ length(numeros)
 ```
 
 > **Advertencia:** dentro de un vector todos los elementos deben ser del mismo tipo. R no avisa: los convierte automáticamente.
+
+### Crear secuencias
+
+Para generar números consecutivos se usa el operador `:`. La función `seq()` permite indicar el inicio, el final y el paso, y `rep()` repite valores:
+
+```r
+1:5
+5:1
+seq(1, 10, by = 2)
+seq(0, 1, length.out = 5)
+rep(3, times = 4)
+rep(c(1, 2), times = 2)
+rep(c(1, 2), each = 2)
+```
+
+```text
+[1] 1 2 3 4 5
+[1] 5 4 3 2 1
+[1] 1 3 5 7 9
+[1] 0.00 0.25 0.50 0.75 1.00
+[1] 3 3 3 3
+[1] 1 2 1 2
+[1] 1 1 2 2
+```
+
+`1:5` es una forma abreviada de `seq(1, 5)` y también sirve para índices, como vimos al seleccionar varios elementos. En `rep()`, `times` repite el vector completo y `each` repite cada elemento antes de pasar al siguiente.
 
 ### Qué ocurre al mezclar tipos
 
@@ -87,7 +113,7 @@ Los nombres no cambian los valores; solo permiten referirse a ellos por etiqueta
 
 ## Operaciones con vectores
 
-Las operaciones aritméticas se aplican **elemento a elemento**: el primero con el primero, el segundo con el segundo, y así sucesivamente.
+Las operaciones aritméticas se aplican **elemento a elemento** —por eso se dice que son **vectorizadas**—: el primero con el primero, el segundo con el segundo, y así sucesivamente.
 
 ```r
 ventas = c(120, 140, 90)
@@ -129,6 +155,32 @@ diff(ventas)
 
 > **Advertencia:** al operar vectores de distinta longitud, R repite —**recicla**— el más corto. Si la longitud del largo no es múltiplo del corto, R avisa, pero devuelve un resultado. Conviene comprobar que ambos vectores tienen la longitud esperada.
 
+### Reciclaje de vectores
+
+Cuando dos vectores tienen distinta longitud, R repite el más corto hasta igualar al más largo. A esa repetición se le llama **reciclaje**:
+
+```r
+precios = c(10, 20, 30, 40)
+descuento = c(1, 0.5)
+precios * descuento
+```
+
+```text
+[1] 10 10 30 20
+```
+
+El vector `descuento` se recicla como `1, 0.5, 1, 0.5`, así que el 10 y el 30 se multiplican por 1 y el 20 y el 40 por 0.5. Si la longitud del vector más largo no es múltiplo de la del más corto, R muestra un aviso y aun así devuelve un resultado:
+
+```r
+c(1, 2, 3) + c(10, 20)
+```
+
+```text
+[1] 11 22 13
+```
+
+> **Advertencia:** el reciclaje silencioso puede esconder un error cuando esperabas vectores de la misma longitud. Comprueba `length()` o construye los datos con cuidado antes de confiar en el resultado.
+
 ## Comparaciones y filtros
 
 Los operadores de comparación son `<`, `<=`, `>`, `>=`, `==` —igual— y `!=` —distinto—. Comparar un vector con un número devuelve un vector lógico con un resultado por elemento:
@@ -157,6 +209,25 @@ ventas[ventas > 100]
 ```
 
 Al comparar dos vectores, R compara los elementos que ocupan la misma posición.
+
+### Pertenencia con `%in%`
+
+El operador `%in%` comprueba si cada elemento de un vector aparece en otro vector y devuelve un valor lógico por elemento:
+
+```r
+numeros = c(4, 10, 5, 3, 8, 2)
+numeros %in% c(5, 10)
+
+meses = c('enero', 'febrero', 'marzo')
+meses %in% c('enero', 'marzo')
+```
+
+```text
+[1] FALSE  TRUE  TRUE FALSE FALSE FALSE
+[1]  TRUE FALSE  TRUE
+```
+
+Es útil cuando quieres quedarte con varios valores a la vez sin encadenar muchos `==` con `|`. Como devuelve valores lógicos, también se puede usar como filtro: `numeros[numeros %in% c(5, 10)]` devuelve `10 5`.
 
 ## Acceder a elementos
 
@@ -201,6 +272,108 @@ numeros[numeros >= 5]
  5  8
 ```
 
+### Índices negativos
+
+Un número negativo entre corchetes excluye esa posición en lugar de seleccionarla:
+
+```r
+numeros = c(4, 10, 5, 3, 8, 2)
+numeros[-1]        # todos menos el primero
+numeros[c(-2, -5)] # excluye el segundo y el quinto
+```
+
+```text
+[1] 10  5  3  8  2
+[1] 4 5 3 2
+```
+
+No se pueden mezclar índices positivos y negativos en la misma selección: `numeros[c(1, -2)]` produce un error. Para quedarte con unas posiciones concretas, usa una selección positiva; para excluir otras, usa solo negativos.
+
+### Modificar y eliminar elementos
+
+Los corchetes también sirven para cambiar valores. Asigna el nuevo valor a la posición o al filtro correspondiente:
+
+```r
+numeros = c(4, 10, 5, 3, 8, 2)
+numeros[2] = 20
+numeros[numeros < 5] = 0
+numeros
+```
+
+```text
+[1]  0 20  5  0  8  0
+```
+
+Para eliminar elementos, guarda de nuevo el vector excluyendo las posiciones con un índice negativo:
+
+```r
+numeros = numeros[-6]
+numeros
+```
+
+```text
+[1]  0 20  5  0  8
+```
+
+### Buscar posiciones con `which()`
+
+`which()` recibe un vector lógico y devuelve las posiciones donde es `TRUE`:
+
+```r
+numeros = c(4, 10, 5, 3, 8, 2)
+which(numeros > 5)
+numeros[which(numeros > 5)]
+```
+
+```text
+[1] 2 5
+[1] 10  8
+```
+
+La diferencia con `numeros[numeros > 5]` es que `which()` devuelve los índices (2 y 5) en lugar de los valores (10 y 8).
+
+### Ordenar, invertir y quitar duplicados
+
+Estas funciones devuelven un vector nuevo y no modifican el original:
+
+```r
+ventas = c(120, 90, 140, 90)
+sort(ventas)
+sort(ventas, decreasing = TRUE)
+rev(ventas)
+unique(ventas)
+```
+
+```text
+[1]  90  90 120 140
+[1] 140 120  90  90
+[1]  90 140  90 120
+[1] 120  90 140
+```
+
+`sort()` ordena de menor a mayor salvo que indiques `decreasing = TRUE`; `rev()` invierte el orden y `unique()` conserva cada valor una sola vez.
+
+## Valores ausentes
+
+Cuando un dato no está disponible, R lo representa con `NA` —_not available_, no disponible—. No es lo mismo que cero: cero es un valor conocido y `NA` significa que falta. Para detectarlos se usa `is.na()`, que devuelve un valor lógico por elemento:
+
+```r
+ventas = c(120, NA, 90)
+is.na(ventas)
+sum(ventas)
+sum(ventas, na.rm = TRUE)
+ventas[!is.na(ventas)]
+```
+
+```text
+[1] FALSE  TRUE FALSE
+[1] NA
+[1] 210
+[1] 120  90
+```
+
+Muchas funciones propagan el `NA` al resultado: si un solo valor falta, `sum()` devuelve `NA`. El argumento `na.rm = TRUE` indica que se ignoren los ausentes al calcular; `!is.na()` sirve para filtrarlos. En la lección 3 ampliaremos el tratamiento de valores ausentes en dataframes.
+
 ## Matrices
 
 Una **matriz** guarda valores en dos dimensiones: filas y columnas. Se crea con `matrix()`, que recibe los datos y el número de filas —`nrow`— o de columnas —`ncol`—.
@@ -244,7 +417,34 @@ empresa_1    120     140    90
 empresa_2    100     160   110
 ```
 
-Las funciones `nrow()` y `ncol()` devuelven el número de filas y columnas. `dim()` devuelve ambas a la vez.
+A diferencia de un vector, que tiene una sola dimensión, una matriz tiene filas y columnas y se indexa con dos posiciones. Las funciones `nrow()` y `ncol()` devuelven el número de filas y columnas, y `dim()` devuelve ambas a la vez:
+
+```r
+nrow(ventas)
+ncol(ventas)
+dim(ventas)
+```
+
+```text
+[1] 2
+[1] 3
+[1] 2 3
+```
+
+La función `t()` transpone la matriz: intercambia filas y columnas.
+
+```r
+t(ventas)
+```
+
+```text
+         empresa_1 empresa_2
+enero          120       100
+febrero        140       160
+marzo           90       110
+```
+
+Las matrices, igual que los vectores, solo admiten un tipo de dato: si mezclas números y texto, todos los elementos se convierten a carácter.
 
 ## Operar con matrices
 
@@ -349,6 +549,16 @@ categorias
 Levels: gato mono perro
 ```
 
+La función `levels()` devuelve los niveles del factor:
+
+```r
+levels(categorias)
+```
+
+```text
+[1] "gato"  "mono"  "perro"
+```
+
 La función `summary()` muestra cuántas veces aparece cada categoría:
 
 ```r
@@ -377,6 +587,14 @@ temperaturas_ordenadas
 Levels: frio < templado < caliente
 ```
 
+```r
+levels(temperaturas_ordenadas)
+```
+
+```text
+[1] "frio"     "templado" "caliente"
+```
+
 > **Consejo:** los factores evitan errores al escribir una categoría de dos formas distintas, por ejemplo `gato` y `Gato`.
 
 ## Obtener ayuda
@@ -384,22 +602,27 @@ Levels: frio < templado < caliente
 R incluye documentación de todas sus funciones. Desde la consola:
 
 - `help(matrix)` o `?matrix` abre la ayuda de esa función.
+- `example(mean)` ejecuta los ejemplos que incluye la documentación de esa función.
 - `help.search('media')` o `??media` busca páginas relacionadas con una palabra.
 - La pestaña **Help** de RStudio permite la misma búsqueda con un buscador.
 
 ```r
 help(matrix)
 ?mean
+example(mean)
 ```
 
 ## Resumen
 
 - `c()` crea vectores; todos sus elementos se convierten a un mismo tipo.
-- Las operaciones y comparaciones se aplican elemento a elemento.
-- `[ ]` selecciona elementos por posición, por nombre o con un filtro lógico.
-- `matrix()`, `rbind()` y `cbind()` construyen matrices; `colSums()` y `rowMeans()` las resumen.
-- `factor()` crea categorías, con niveles opcionalmente ordenados.
-- `?funcion` abre la ayuda de R.
+- `:`, `seq()` y `rep()` generan secuencias y repeticiones.
+- Las operaciones vectorizadas se aplican elemento a elemento y reciclan el vector más corto si las longitudes no coinciden.
+- `[ ]` selecciona elementos por posición, por nombre o con un filtro lógico; los índices negativos excluyen posiciones y `%in%` comprueba pertenencia.
+- `which()`, `sort()`, `rev()` y `unique()` localizan posiciones, ordenan, invierten y quitan duplicados.
+- `NA` representa un dato ausente; `is.na()` lo detecta y `na.rm = TRUE` permite ignorarlo en algunos cálculos.
+- `matrix()`, `rbind()`, `cbind()` y `t()` construyen y transforman matrices; `nrow()`, `ncol()`, `dim()`, `colSums()` y `rowMeans()` las resumen.
+- `factor()` crea categorías y `levels()` muestra sus niveles.
+- `?funcion`, `help()` y `example()` abren la ayuda de R.
 
 ## Ejercicios
 
@@ -654,6 +877,122 @@ matriz_con_totales
 
 - Usar `colSums()`: añadiría cuatro valores en lugar de seis y R reciclaría el resultado.
 - Modificar la matriz original sin guardar el resultado: `cbind()` devuelve una matriz nueva.
+
+</details>
+
+### Ejercicio 7. Secuencias y filtros (integración)
+
+Crea un vector `edades = c(15, 22, 17, 30, 22, 40)`. Genera con `rep()` el vector `c('par', 'impar')` repetido tres veces. Obtén las edades mayores o iguales que 18 con un filtro lógico y después sus posiciones con `which()`. Elimina el primer elemento, obtén los valores únicos ordenados de mayor a menor y comprueba con `%in%` qué edades son 15 o 30.
+
+<details>
+<summary>Ver la solución del ejercicio 7</summary>
+
+#### Resolución
+
+```r
+edades = c(15, 22, 17, 30, 22, 40)
+etiquetas = rep(c('par', 'impar'), times = 3)
+mayores = edades[edades >= 18]
+posiciones = which(edades >= 18)
+edades_sin_primera = edades[-1]
+edades_unicas = sort(unique(edades), decreasing = TRUE)
+pertenecen = edades %in% c(15, 30)
+
+etiquetas
+mayores
+posiciones
+edades_sin_primera
+edades_unicas
+pertenecen
+```
+
+```text
+[1] "par"   "impar" "par"   "impar" "par"   "impar"
+[1] 22 30 22 40
+[1] 2 4 5 6
+[1] 22 17 30 22 40
+[1] 40 30 22 17 15
+[1]  TRUE FALSE FALSE  TRUE FALSE FALSE
+```
+
+#### Por qué funciona
+
+`rep(..., times = 3)` repite el vector completo tres veces. `edades >= 18` produce un vector lógico que, usado entre corchetes, conserva las edades que cumplen la condición; `which()` devuelve las posiciones de esos `TRUE`. El índice `-1` excluye el primer elemento. `unique()` quita el 22 duplicado y `sort(..., decreasing = TRUE)` ordena el resultado de mayor a menor. `%in%` devuelve `TRUE` solo en las posiciones que contienen 15 o 30.
+
+#### Conceptos utilizados
+
+- `rep()` para repetir valores.
+- Filtros lógicos y `which()`.
+- Índices negativos.
+- `sort()`, `unique()` y `%in%`.
+
+#### Errores habituales
+
+- Escribir `rep(c('par', 'impar'), each = 3)` cuando se pide repetir el vector completo: con `each` saldría `par par par impar impar impar`.
+- Usar `edades[-1]` y esperar que modifique `edades`: el resultado hay que asignarlo para conservarlo.
+- Confundir `sort(unique(edades))` con cambiar el vector original: ambas funciones devuelven un vector nuevo.
+
+</details>
+
+### Ejercicio 8. Matriz transpuesta y ausentes (integración)
+
+Crea una matriz de 2 filas con `matrix(1:6, nrow = 2)`. Transpónla con `t()` y comprueba con `dim()` las dimensiones de ambas. Después crea `gastos = c(50, NA, 80, 60)`, calcula su suma y su media ignorando el ausente, y obtén los valores no ausentes con `!is.na()`.
+
+<details>
+<summary>Ver la solución del ejercicio 8</summary>
+
+#### Resolución
+
+```r
+matriz = matrix(1:6, nrow = 2)
+matriz
+dim(matriz)
+
+transpuesta = t(matriz)
+transpuesta
+dim(transpuesta)
+
+gastos = c(50, NA, 80, 60)
+sum(gastos, na.rm = TRUE)
+mean(gastos, na.rm = TRUE)
+gastos[!is.na(gastos)]
+```
+
+```text
+     [,1] [,2] [,3]
+[1,]    1    3    5
+[2,]    2    4    6
+
+[1] 2 3
+
+     [,1] [,2]
+[1,]    1    2
+[2,]    3    4
+[3,]    5    6
+
+[1] 3 2
+
+[1] 190
+[1] 63.33333
+[1] 50 80 60
+```
+
+#### Por qué funciona
+
+`matrix(1:6, nrow = 2)` rellena la matriz por columnas, así que tiene 2 filas y 3 columnas. `t()` devuelve una matriz nueva con las filas y columnas intercambiadas: 3 filas y 2 columnas. En `gastos`, `na.rm = TRUE` hace que `sum()` y `mean()` calculen el resultado con los tres valores disponibles; `!is.na(gastos)` invierte el vector lógico de `is.na()` para quedarse con los no ausentes.
+
+#### Conceptos utilizados
+
+- `matrix()` y `t()`.
+- `dim()` para consultar dimensiones.
+- `NA`, `is.na()` y `na.rm = TRUE`.
+- Negación con `!`.
+
+#### Errores habituales
+
+- Olvidar que `matrix()` rellena por columnas y esperar una matriz con las filas `1 2 3` y `4 5 6`.
+- Calcular `sum(gastos)` sin `na.rm = TRUE`: el resultado sería `NA`.
+- Escribir `gastos[is.na(gastos)]` para obtener los valores presentes: eso selecciona precisamente los ausentes.
 
 </details>
 
