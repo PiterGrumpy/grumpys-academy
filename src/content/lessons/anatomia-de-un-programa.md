@@ -8,6 +8,17 @@ order: 6
 
 # Anatomía de un programa
 
+<div class="lesson-video">
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/E81-xPRXPao"
+    title="Vídeo: Anatomía de un programa"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+</div>
+
 ## Sentencias y expresiones
 
 Un programa es una secuencia de **sentencias**: instrucciones que el intérprete ejecuta para producir un efecto, como mostrar un texto o guardar un valor. Una **expresión** es una combinación de valores y operadores que _produce un valor_.
