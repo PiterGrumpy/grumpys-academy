@@ -87,9 +87,10 @@ print('Segunda línea')
 
 Salida esperada:
 
-````text
+```text
 Versión corregida
 Segunda línea
+```
 **
 
 **Modificación propuesta:** guarda una copia como `habitos_v1.py` antes de cambiar cualquier texto. Después modifica solo la primera línea de `habitos.py` y vuelve a ejecutar.
@@ -116,7 +117,7 @@ Segunda línea
 ```text
 Versión corregida
 Segunda línea
-````
+```
 
 **Cómo comprobarlo:** las salidas de `habitos.py` y `habitos_v1.py` coinciden, y tu nota contiene `SyntaxError` y el número de línea correcto.
 
