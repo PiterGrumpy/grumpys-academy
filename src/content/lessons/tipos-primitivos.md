@@ -8,6 +8,17 @@ order: 8
 
 # Tipos primitivos
 
+<div class="lesson-video">
+  <iframe
+    src="https://www.youtube.com/embed/RpSahaF24-8?si=g2i-u2ArJLHlhZyQ"
+    title="Vídeo: Tipos primitivos"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+</div>
+
 ## ¿Qué es un tipo de dato?
 
 Imagina que estás preparando una receta. No es lo mismo tener **3 manzanas**, **medio litro de leche** o el texto **«sin azúcar»**. Aunque todos sean datos, cada uno representa algo diferente.

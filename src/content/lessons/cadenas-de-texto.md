@@ -8,6 +8,17 @@ order: 11
 
 # Cadenas de texto
 
+<div class="lesson-video">
+  <iframe
+    src="https://www.youtube.com/embed/rGqdW4i7geg?si=LuJQImkM67itm6M8"
+    title="Vídeo: Cadenas de textos"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+</div>
+
 ## 1. ¿Qué es una cadena de texto?
 
 En esta lección vamos a trabajar con uno de los tipos de datos que más vas a utilizar en Python: las **cadenas de texto** (`str`). Ya sabes guardar texto en variables, pedirlo con `input()` y mostrarlo con `print()`. Ahora aprenderás a inspeccionarlo, extraer partes, limpiarlo y transformarlo.

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Logo oficial de Python, "two snakes", descargado de https://www.python.org/community/logos/ -->
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
 <svg
    version="1.0"
    id="svg2"
@@ -8,7 +9,6 @@
    sodipodi:docname="python-logo-only.svg"
    width="83.371017pt"
    height="101.00108pt"
-   viewBox="0 0 83.371017 101.00108"
    inkscape:export-filename="python-logo-only.png"
    inkscape:export-xdpi="232.44"
    inkscape:export-ydpi="232.44"
@@ -20,8 +20,6 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:cc="http://creativecommons.org/ns#"
    xmlns:dc="http://purl.org/dc/elements/1.1/">
-  <title>Logo oficial de Python</title>
-  <desc>Logotipo oficial de Python: dos serpientes entrelazadas, azul y amarilla. © Python Software Foundation. Fuente: https://www.python.org/community/logos/</desc>
   <metadata
      id="metadata371">
     <rdf:RDF>

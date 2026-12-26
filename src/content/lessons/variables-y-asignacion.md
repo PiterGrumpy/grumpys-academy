@@ -8,6 +8,18 @@ order: 7
 
 # Variables y asignación
 
+<div class="lesson-video">
+  <iframe
+    src="https://www.youtube.com/embed/6TXMcyDbH24?si=97qmb9gxG15L_KZa"
+    title="Vídeo: Variables y asignación"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+</div>
+
+
 ## Qué es una variable
 
 Una **variable** es un nombre que usamos para referirnos a un valor. Se crea con una **asignación**: el nombre, un signo `=` y la expresión cuyo valor queremos guardar.

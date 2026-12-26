@@ -91,7 +91,7 @@ Salida esperada:
 Versión corregida
 Segunda línea
 ```
-**
+
 
 **Modificación propuesta:** guarda una copia como `habitos_v1.py` antes de cambiar cualquier texto. Después modifica solo la primera línea de `habitos.py` y vuelve a ejecutar.
 
