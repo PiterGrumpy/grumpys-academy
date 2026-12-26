@@ -10,6 +10,8 @@ order: 16
 
 ## Validación repetida de entrada
 
+Un **patrón de control** es una estructura que se puede reutilizar para resolver un tipo de problema frecuente. En esta lección combinamos herramientas que ya conoces —`while`, `if`/`elif`/`else`, comparaciones y valores booleanos— para resolver tres problemas habituales al leer datos de consola: validar una entrada, recorrer un menú y buscar entre varios candidatos.
+
 **Validar** un dato es comprobar que cumple una regla antes de usarlo. Un número de intentos debe estar entre 0 y 10; una respuesta debe ser `s` o `n`. Cuando el dato no cumple la regla, no basta con avisar: hay que volver a pedirlo. Eso se logra con un **bucle de reintento**, un `while` que repite la pregunta mientras la entrada siga siendo inválida.
 
 ```python
@@ -35,7 +37,7 @@ Continuamos.
 
 La primera `input()` se hace antes del bucle para que la condición ya tenga un valor que evaluar. Dentro del `while` se repite la pregunta: esa segunda lectura es la que permite salir, porque actualiza `respuesta`. Si faltara, el programa se quedaría repitiendo `Escribe s o n.` para siempre.
 
-Fíjate en `strip().lower()`: quita espacios y pasa el texto a minúsculas al guardarlo. Así `S`, `s` y `s` se tratan igual. Sin esa normalización, una respuesta perfectamente razonable como `S` se consideraría inválida.
+Fíjate en `strip().lower()`: quita los espacios del principio y del final y pasa el texto a minúsculas al guardarlo. Así `S`, `s` y `s` se tratan igual. Sin esa normalización, una respuesta perfectamente razonable como `S` se consideraría inválida.
 
 La condición usa `and` porque ambas comparaciones deben cumplirse para rechazar la entrada: no es `s` **y** no es `n`. Las comparaciones explícitas son más claras mientras se empieza.
 
@@ -66,7 +68,29 @@ Saliendo del bucle.
 
 `opcion = ''` antes del `while` es una **inicialización**: dar un valor inicial a una variable para poder usarla en la condición. Como `''` no es `fin`, el bucle entra al menos una vez. El centinela se compara después de normalizar, por eso `FIN` funciona igual que `fin`.
 
-Un menú real añade más ramas con `elif` y una rama `else` para las opciones desconocidas. Esa rama `else` es, a la vez, la validación: si la opción no es reconocida, el bucle vuelve a mostrar el menú en lugar de terminar o de quedarse callado.
+Un menú real añade más ramas con `elif` y una rama `else` para las opciones desconocidas:
+
+```python
+opcion = ''
+
+while opcion != 'fin':
+    print('1. Ver perfil')
+    print('2. Mostrar ayuda')
+    print('fin. Salir')
+
+    opcion = input('Elige una opción: ').strip().lower()
+
+    if opcion == '1':
+        print('Mostrando perfil...')
+    elif opcion == '2':
+        print('Mostrando ayuda...')
+    elif opcion == 'fin':
+        print('Hasta pronto.')
+    else:
+        print('Opción no válida.')
+```
+
+La rama `else` evita que las opciones desconocidas pasen inadvertidas y es, a la vez, la validación del menú: como no modifica `opcion` a `fin`, el bucle vuelve a mostrarlo en lugar de terminar o de quedarse callado.
 
 También puedes escribir el menú con `while True` y un `break` cuando aparezca el centinela: `break` sale del bucle más cercano. La versión de arriba pone la condición en el `while`, así que es más fácil de trazar; es la que usaremos en esta lección. Ambas son correctas.
 
@@ -106,7 +130,7 @@ Encontrada: Llamar a Ana
 
 La cadena de `if`/`elif` recorre los candidatos en orden: primero `tarea1`, después `tarea2` y por último `tarea3`. Como las comparaciones son excluyentes, una sola rama puede levantar la bandera. El `if encontrada:` final decide el mensaje; usar una bandera evita repetir el `print()` en cada rama.
 
-> **Atención:** la búsqueda compara texto con texto. Si el usuario escribe `llamar a ana` en minúsculas, no coincide con `Llamar a Ana`. Normaliza con `strip()` y aplica una comparación en minúsculas cuando quieras aceptar variaciones de caso.
+> **Atención:** la búsqueda compara texto con texto y distingue mayúsculas y minúsculas. `Llamar a Ana` no es igual a `llamar a ana`. Si quieres aceptar ambas formas, aplica `strip()` y normaliza tanto el texto buscado como los candidatos, por ejemplo comparando sus versiones con `lower()`.
 
 ## Bucles controlados por eventos de consola
 
@@ -133,7 +157,7 @@ Fin de la entrada.
 
 Aquí el evento es la cadena vacía `''`, que aparece cuando el usuario pulsa Enter sin texto. No hay contador: si llegan tres líneas hay tres iteraciones, y si llega una, una. Esa es la diferencia esencial con `for numero in range(3)`.
 
-Los tres patrones de esta lección se parecen en un punto: todos necesitan una condición que pueda volverse falsa. En la validación es «la entrada ya es válida»; en el menú es «apareció el centinela»; en la búsqueda es «encontré el valor o acabé de comparar».
+Los bucles de esta lección se parecen en un punto: todos necesitan una condición que pueda volverse falsa. En la validación es «la entrada ya es válida»; en el menú es «apareció el centinela»; en la lectura de líneas es «llegó una línea vacía».
 
 ## Ejemplo guiado
 
@@ -213,10 +237,10 @@ Cerrando el tablero.
 - El menú se imprime al principio de cada iteración, así que el tablero siempre muestra el estado actual de las banderas.
 - `not hecha2` invierte el valor booleano: de `False` a `True` y de `True` a `False`. Por eso la opción `2` permite marcar y desmarcar la tarea.
 - El `while buscada == ''` es una validación anidada: no deja buscar una tarea con el nombre vacío.
-- La cadena `if`/`elif` compara con `tarea1`, `tarea2` y `tarea3` en ese orden: es la búsqueda lineal del proyecto. `fin` hace falsa la condición del `while` y después se imprime `Cerrando el tablero.`
+- La cadena `if`/`elif` compara con `tarea1`, `tarea2` y `tarea3` en ese orden: es la búsqueda lineal del proyecto. Al elegir `fin` se imprime `Cerrando el tablero.` y, al reevaluar la condición del `while`, el bucle termina.
 - La rama `else` avisa de la opción desconocida y, como no cambia `opcion` a `fin`, el bucle vuelve a empezar.
 
-**Modificación propuesta:** cambia `hecha1 = not hecha1` por `hecha1 = True` y predice qué ocurre al elegir la opción `1` dos veces.
+**Modificación propuesta:** cambia `hecha1 = not hecha1` por `hecha1 = True`. ¿Qué ocurre al elegir la opción `1` dos veces? ¿Por qué ya no puedes desmarcar la tarea?
 
 ## Laboratorio práctico
 
@@ -276,14 +300,16 @@ Cerrando el tablero.
 
 ## Errores frecuentes y depuración
 
-| Síntoma                                            | Causa probable                                    | Cómo localizarlo y corregirlo                                       |
-| -------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------- |
-| El bucle repite la misma pregunta sin avanzar      | La variable de la condición no se actualiza       | Busca la `input()` dentro del bucle y asígnale el valor leído       |
-| El centinela escrito en mayúsculas no funciona     | Se compara sin normalizar                         | Guarda con `strip().lower()` y compara con `fin`                    |
-| La validación solo funciona la primera vez         | Se usó `if` donde hacía falta `while`             | Sustituye el `if` de la pregunta por un bucle de reintento          |
-| La búsqueda siempre dice «no encontrada»           | Se compara con espacios o con la variable errónea | Imprime `repr(buscada)` de forma temporal y revisa los `elif`       |
-| El `else` se ejecuta incluso con una opción válida | Está alineado con `while` en vez de con `if`      | Revisa la indentación: `else` del menú va con la cadena `if`/`elif` |
-| El menú se cierra al primer intento                | La variable se inicializó con el centinela        | Empieza con `opcion = ''`, no con `opcion = 'fin'`                  |
+| Síntoma                                        | Causa probable                                                                 | Cómo localizarlo y corregirlo                                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| El bucle repite la misma pregunta sin avanzar  | La variable de la condición no se actualiza                                    | Busca la `input()` dentro del bucle y asígnale el valor leído                                                                   |
+| El centinela escrito en mayúsculas no funciona | Se compara sin normalizar                                                      | Guarda con `strip().lower()` y compara con `fin`                                                                                |
+| La validación solo funciona la primera vez     | Se usó `if` donde hacía falta `while`                                          | Sustituye el `if` de la pregunta por un bucle de reintento                                                                      |
+| La búsqueda siempre dice «no encontrada»       | Hay diferencias de espacios o mayúsculas, o se compara con la variable errónea | Imprime `repr(buscada)` de forma temporal, revisa mayúsculas y los `elif`                                                       |
+| El `else` se ejecuta al terminar el bucle      | Está alineado con `while` en vez de con `if`                                   | Revisa la indentación: el `else` del menú va con la cadena `if`/`elif`; alineado con `while` forma la cláusula `while ... else` |
+| El menú no aparece                             | La variable se inicializó con el centinela                                     | Empieza con `opcion = ''`, no con `opcion = 'fin'`                                                                              |
+
+Un truco útil es mostrar temporalmente el valor con `print(repr(variable))`: `repr()` deja ver los espacios y las cadenas vacías que a simple vista pueden pasar desapercibidos.
 
 Los fallos de este tema rara vez son de sintaxis: son de **flujo**, es decir, de qué instrucción se ejecuta y cuándo. Para localizarlos, sigue el valor de la variable de la condición iteración a iteración. La siguiente lección dedica todo su contenido a esa técnica.
 
@@ -292,9 +318,9 @@ Los fallos de este tema rara vez son de sintaxis: son de **flujo**, es decir, de
 ## Buenas prácticas y criterio profesional
 
 - **Regla del lenguaje:** `input()` siempre devuelve texto; un `while` necesita una condición que pueda cambiar dentro del bucle.
-- **Convención aceptada:** normalizar la entrada con `strip().lower()` justo al guardarla y elegir un centinela explícito como `fin`.
+- **Convención aceptada:** normalizar la entrada con `strip().lower()` justo al guardarla —para aceptar espacios sobrantes y diferencias entre mayúsculas— y elegir un centinela claro como `fin`, cuyo nombre comunique su propósito.
 - **Preferencia de estilo:** dar un mensaje concreto en la rama `else` en lugar de volver a preguntar en silencio.
-- **Decisión de contexto:** usar `for` cuando el número de repeticiones se conoce de antemano y `while` cuando depende de la entrada.
+- **Decisión de contexto:** usar `for` cuando el número de repeticiones se conoce de antemano y `while` cuando depende de una condición o de lo que haga el usuario.
 
 En un proyecto junior, la claridad de la condición de salida importa más que la elegancia del código. Si otra persona puede leer el `while` y decir «esto termina cuando el usuario escribe `fin`», el patrón está bien elegido.
 
@@ -434,7 +460,9 @@ La cadena `if`/`elif` compara con cada tarea en orden. Solo la rama que coincide
 
 ### Reto opcional
 
-Crea `adivinar.py`: el número secreto es `7` y el programa debe repetir la pregunta hasta acertar. Si la entrada no es un número entero, avisa y vuelve a preguntar; si lo es, indica «Más alto.» o «Más bajo.» según corresponda. El método `isdigit()` de las cadenas devuelve `True` cuando todos sus caracteres son dígitos: lo usamos para validar antes de convertir con `int()`.
+Crea `adivinar.py`: el número secreto es `7` y el programa debe repetir la pregunta hasta acertar. Si la entrada no es un número entero positivo, avisa y vuelve a preguntar; si lo es, indica «Más alto.» o «Más bajo.» según corresponda y, al acertar, cuántos intentos válidos necesitó. El método `isdigit()` de las cadenas devuelve `True` cuando todos sus caracteres son dígitos: lo usamos para validar antes de convertir con `int()`.
+
+**Limitación de esta validación:** `isdigit()` no acepta números negativos ni decimales y acepta algún carácter poco habitual, como `²`, que `int()` luego rechaza. Para este juego, con números escritos con dígitos normales, es suficiente.
 
 **Criterio de aceptación:** con las entradas `4`, `9` y `7`, el programa acierta en tres intentos y no se detiene con un `ValueError`.
 
@@ -450,9 +478,12 @@ intentos = 0
 while True:
     texto = input('Adivina el número (entre 1 y 10): ').strip()
     if not texto.isdigit():
-        print('Escribe un número entero.')
+        print('Escribe un número entero positivo.')
         continue
     numero = int(texto)
+    if not 1 <= numero <= 10:
+        print('Escribe un número entre 1 y 10.')
+        continue
     intentos += 1
     if numero == secreto:
         print(f'¡Acertaste en {intentos} intentos!')
@@ -476,7 +507,7 @@ Adivina el número (entre 1 y 10): 7
 
 #### Por qué funciona
 
-`while True` mantiene el juego abierto y `break` lo cierra solo al acertar. `isdigit()` comprueba el texto antes de `int()`, así que una entrada como `abc` no provoca un `ValueError`: se avisa y `continue` vuelve al principio. La cadena `if`/`elif`/`else` compara con el secreto y `intentos` solo cuenta las respuestas válidas.
+`while True` mantiene el juego abierto y `break` lo cierra solo al acertar. `isdigit()` comprueba el texto antes de `int()`, así que una entrada como `abc` no provoca un `ValueError`: se avisa y `continue` vuelve al principio. Después se comprueba que el número esté entre `1` y `10`, como pide la pregunta. La cadena `if`/`elif`/`else` compara con el secreto e `intentos` solo cuenta las respuestas válidas.
 
 #### Conceptos utilizados
 
@@ -487,7 +518,7 @@ Adivina el número (entre 1 y 10): 7
 #### Errores habituales
 
 - Convertir con `int()` antes de validar: una entrada no numérica detiene el programa con un `ValueError`.
-- Olvidar `continue` después del aviso: el programa seguiría comparando un texto que no es número.
+- Olvidar `continue` después del aviso: el flujo seguiría hasta `int(texto)` con un texto no numérico y el programa se detendría con un `ValueError`.
 - Contar los intentos antes de la validación: las respuestas inválidas no deberían sumar.
 
 </details>
@@ -506,7 +537,7 @@ hecha2 = False
 hecha3 = False
 ```
 
-Sobre esa base, el ejemplo guiado añade tres cosas: la opción `4` busca por nombre, las opciones `1` a `3` cambian banderas con `not` y `fin` cierra el programa. Para numerar las opciones sin listas basta un `for numero in range(1, 4)` con `if`/`elif`; cuando se abra la unidad de colecciones se sustituirá por un recorrido directo. Hoy cumple su función sin adelantar conceptos.
+Sobre esa base, el ejemplo guiado añade un menú que se repite hasta recibir `fin`, opciones para marcar y desmarcar cada tarea, una opción de búsqueda por nombre, una validación que impide búsquedas vacías y un mensaje cuando la opción no existe.
 
 ## Resumen
 
@@ -521,9 +552,11 @@ Ideas clave:
 
 Comprueba que puedes:
 
-- Escribir un bucle que repita la pregunta hasta recibir una respuesta válida.
-- Elegir un centinela y compararlo después de normalizar la entrada.
-- Buscar una tarea entre tres variables con `if`/`elif` y explicar la diferencia con un bucle controlado por `range`.
+- Escribir un bucle que repita la pregunta hasta recibir una respuesta válida y explicar por qué la variable de control debe actualizarse dentro del `while`.
+- Elegir un centinela claro y compararlo después de normalizar la entrada.
+- Crear un menú con una rama para opciones desconocidas.
+- Buscar una tarea entre tres variables con `if`/`elif`, explicar el papel de la bandera booleana y diferenciar este patrón de un bucle controlado por `range`.
+- Utilizar `break` y `continue` en el contexto adecuado.
 
 ## Mini-proyecto: registro de visitas con búsqueda
 
@@ -532,7 +565,7 @@ Crea `visitas.py`. Debe pedir un nombre no vacío, ofrecer un menú con la opci�
 1. Guarda el nombre con `strip()` y repite la pregunta mientras esté vacío.
 2. Define `persona1 = 'Ana'`, `persona2 = 'Luis'` y `persona3 = 'Marta'`.
 3. Monta el menú con `opcion = ''` y `while opcion != 'fin'`; las opciones desconocidas deben avisar y volver a mostrarlo.
-4. En la opción `1`, valida que la búsqueda no esté vacía y compara con las tres variables.
+4. En la opción `1`, valida que la búsqueda no esté vacía, compara con las tres variables, muestra la posición si la encuentras e informa si no existe.
 
 **Criterios de aceptación:** con `Lucía`, `1`, `Luis` y `fin`, se muestra `Encontrada en la posición 2: Luis` y el programa termina con `Registro cerrado.`
 

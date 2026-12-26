@@ -1,6 +1,6 @@
 ---
 title: 'Tipos primitivos'
-description: 'int, float, str, bool y None; type(), conversiones explícitas y diferencia entre dato y representación textual.'
+description: 'Qué es un tipo de dato, los cinco tipos primitivos, type(), conversiones explícitas, input() y mezcla de texto y números.'
 course: python
 unit: 'Primeros Pasos'
 order: 8
@@ -8,191 +8,330 @@ order: 8
 
 # Tipos primitivos
 
-## Qué es un tipo
+## ¿Qué es un tipo de dato?
 
-El **tipo** de un valor determina qué es y qué operaciones admiten. No es lo mismo el número `42` que el texto `'42'`, aunque al imprimirlos parezcan iguales: con el primero puedes calcular, con el segundo no.
+Imagina que estás preparando una receta. No es lo mismo tener **3 manzanas**, **medio litro de leche** o el texto **«sin azúcar»**. Aunque todos sean datos, cada uno representa algo diferente.
 
-Python decide el tipo automáticamente al crear el valor. Para preguntar qué tipo tiene algo se usa la función `type()`:
+En Python ocurre lo mismo: cada valor tiene un **tipo de dato**. El tipo le indica a Python qué clase de información está manejando y qué operaciones puede realizar con ella.
+
+Por ejemplo:
 
 ```python
-print(type(42))
+print(25)
+print('25')
 ```
 
-Salida esperada:
+En pantalla aparece `25` en los dos casos, pero no son iguales:
+
+- `25` es un número entero con el que podemos hacer operaciones.
+- `'25'` es texto: son los caracteres «2» y «5».
+
+Para descubrir el tipo de un valor usamos `type()`:
+
+```python
+print(type(25))
+print(type('25'))
+```
+
+Resultado:
 
 ```text
 <class 'int'>
+<class 'str'>
 ```
 
-La palabra `class` dentro de la salida significa «clase» y es la forma en que Python nombra los tipos. No hace falta entender las clases todavía: lee `<class 'int'>` como «es un `int`».
+No te preocupes por la palabra `class`: por ahora quédate con que Python nos está diciendo el tipo de cada valor. Dentro de la salida significa «clase» y es la forma en que Python nombra los tipos; lee `<class 'int'>` como «es un `int`».
 
-## Los tipos de esta lección
+## 1. Los cinco tipos primitivos
 
-Estos cinco tipos cubren los valores más habituales al empezar:
+Vamos a conocer los cinco tipos básicos que utilizaremos constantemente.
 
-| Tipo    | Nombre completo | Ejemplos             | Salida de `type()`   |
-| ------- | --------------- | -------------------- | -------------------- |
-| `int`   | entero          | `42`, `-3`, `0`      | `<class 'int'>`      |
-| `float` | decimal         | `3.5`, `-0.5`, `2.0` | `<class 'float'>`    |
-| `str`   | cadena de texto | `'Ana'`, `'42'`      | `<class 'str'>`      |
-| `bool`  | booleano        | `True`, `False`      | `<class 'bool'>`     |
-| `None`  | ausencia        | `None`               | `<class 'NoneType'>` |
+| Tipo       | ¿Para qué sirve?                      | Ejemplos                  | Salida de `type()`   |
+| ---------- | ------------------------------------- | ------------------------- | -------------------- |
+| `int`      | Números enteros, sin decimales.       | `10`, `-3`, `0`           | `<class 'int'>`      |
+| `float`    | Números con decimales.                | `3.14`, `2.5`, `-0.8`     | `<class 'float'>`    |
+| `str`      | Texto: palabras, frases o caracteres. | `'Hola'`, `"Ana"`, `'25'` | `<class 'str'>`      |
+| `bool`     | Valores de verdad: verdadero o falso. | `True`, `False`           | `<class 'bool'>`     |
+| `NoneType` | Representa la ausencia de un valor.   | `None`                    | `<class 'NoneType'>` |
 
-Un `float` se escribe con punto decimal, aunque la parte decimal sea cero: `2.0` es decimal y `2` es entero. Las cadenas van entre comillas simples o dobles; este curso usa simples por coherencia.
+### Números enteros: `int`
 
-`True` y `False` son los dos únicos valores booleanos. Se escriben con mayúscula inicial. `None` no es texto ni cero: representa «no hay valor».
+Los usamos para contar cosas: personas, libros, puntos o unidades.
 
 ```python
-print(type(42), type(3.5), type('Ana'), type(True), type(None))
+edad = 28
+libros = 5
+temperatura = -2
+
+print(type(edad))
 ```
 
-Salida esperada:
+### Números decimales: `float`
 
-```text
-<class 'int'> <class 'float'> <class 'str'> <class 'bool'> <class 'NoneType'>
-```
-
-## Conversión explícita
-
-A veces tenemos un dato en un tipo y necesitamos otro. La **conversión explícita** usa funciones que devuelven el valor convertido:
+Los usamos cuando necesitamos expresar partes de una unidad: alturas, pesos, distancias o precios.
 
 ```python
-print(int('42'))
-print(float('3.5'))
-print(str(7))
-print(bool(0))
-print(bool('hola'))
+altura = 1.75
+precio = 9.99
+temperatura = 18.5
+
+print(type(altura))
 ```
 
-Salida esperada:
+**Un detalle importante:** `5` y `5.0` representan la misma cantidad, pero tienen tipos diferentes. El primero es `int` y el segundo es `float`. Un `float` se escribe con punto decimal, aunque la parte decimal sea cero: `2.0` es decimal y `2` es entero.
 
-```text
-42
-3.5
-7
-False
-True
-```
+### Texto: `str`
 
-- `int('42')` convierte un texto que representa un entero.
-- `float('3.5')` hace lo mismo con un decimal. El separador decimal es el punto, no la coma.
-- `str(7)` produce el texto `'7'`.
-- `bool(...)` devuelve `True` o `False` según el valor. Los detalles de esa regla se verán cuando estudiemos los valores verdaderos y falsos.
-
-La conversión solo funciona si el texto tiene el formato adecuado:
+Todo lo que escribimos entre comillas es texto. Podemos utilizar comillas simples o dobles; este curso usa simples por coherencia.
 
 ```python
-print(int('3.5'))
+nombre = 'Lucía'
+saludo = "¡Hola!"
+codigo = '08001'
+
+print(type(nombre))
 ```
 
-Salida esperada —el programa se detiene con un error—:
+Fíjate en el último ejemplo: un código postal puede contener cifras, pero no queremos hacer operaciones matemáticas con él. Por eso tiene sentido guardarlo como texto.
 
-```text
-ValueError: invalid literal for int() with base 10: '3.5'
-```
+### Booleanos: `bool`
 
-`int()` no acepta un texto con decimales, aunque el número sea entero en forma decimal. Hay que usar `float('3.5')` o cambiar el texto.
+Un booleano solo puede tener uno de estos dos valores:
 
-Tampoco conviene confundir conversión con redondeo. `int(3.9)` da `3`: recorta la parte decimal. El redondeo se verá más adelante.
+- `True`: verdadero.
+- `False`: falso.
 
-## Dato y representación textual
-
-Imprimir no revela el tipo. Estas dos líneas producen la misma salida:
+Son muy útiles para representar estados o respuestas de sí/no.
 
 ```python
-print(42)
-print('42')
+es_mayor_de_edad = True
+tarea_terminada = False
+
+print(type(es_mayor_de_edad))
 ```
 
-Salida esperada:
+Recuerda escribirlos con la primera letra en mayúscula. `true` y `false` no son los valores booleanos de Python.
 
-```text
-42
-42
-```
+### Ausencia de valor: `None`
 
-La primera muestra un número; la segunda, un texto que se parece a un número. La diferencia aparece en cuanto intentamos operar:
+A veces una variable existe, pero todavía no tiene un dato. Para expresarlo usamos `None`.
 
 ```python
-print('Número:', 42)      # válido: print() admite varios argumentos
-print('Número:' + 42)     # error
+fecha_entrega = None
 ```
 
-La segunda línea se detiene con:
+Por ejemplo, si aún no sabemos cuándo se entregará un trabajo, podemos dejar su fecha como `None`.
 
-```text
-TypeError: can only concatenate str (not "int") to str
-```
+No debemos confundirlo con:
 
-La operación `+` entre textos se llama **concatenación** y exige que ambos operandos sean texto. El error no significa que `'Número:'` sea incorrecto, sino que falta convertir el número: `print('Número:' + str(42))` funciona. En la lección de cadenas veremos una forma aún más cómoda.
+- `0`: un número.
+- `False`: un valor booleano.
+- `''`: un texto vacío.
 
-> **Consejo:** cuando un programa «no hace nada» con un dato que viene de `input()`, comprueba primero su tipo con `type()`. Casi siempre es texto.
+Aunque todos puedan representar situaciones en las que «no hay algo», significan cosas distintas.
 
-## Ejemplo guiado
+### Comprueba lo aprendido
 
-**Problema:** mostrar un resumen de una lectura usando un valor de cada tipo.
-
-**Datos de entrada:** páginas leídas, horas dedicadas, título, ¿terminado? y una nota todavía pendiente.
-
-**Estrategia:** crear una variable por dato, convertir el número escrito como texto y dejar `None` para la nota que no existe aún.
+Ejecuta este pequeño programa y observa los tipos que devuelve Python:
 
 ```python
-titulo = 'Tipos de datos'
-paginas = int('24')
-horas = 1.5
-terminado = False
-nota = None
-
-print('Título:', titulo)
-print('Páginas:', paginas, type(paginas))
-print('Horas:', horas, type(horas))
-print('Terminado:', terminado)
-print('Nota:', nota)
+print(type(12))
+print(type(4.5))
+print(type('Python'))
+print(type(True))
+print(type(None))
 ```
 
-Salida esperada:
+Resultado:
 
 ```text
-Título: Tipos de datos
-Páginas: 24 <class 'int'>
-Horas: 1.5 <class 'float'>
-Terminado: False
-Nota: None
+<class 'int'>
+<class 'float'>
+<class 'str'>
+<class 'bool'>
+<class 'NoneType'>
 ```
 
-**Lectura paso a paso:**
+## 2. Convertir un tipo en otro
 
-- `int('24')` convierte el texto en entero antes de guardarlo.
-- `type(paginas)` confirma que la conversión funcionó.
-- `terminado` guarda `False`, no el texto `'False'`.
-- `nota` guarda `None` para representar que todavía no hay nota.
+En ocasiones recibimos un dato como texto, pero necesitamos utilizarlo como número. Python nos permite **convertir** un valor de un tipo a otro.
 
-**Modificación propuesta:** cambia `nota = None` por `nota = 'Sin nota todavía'` y observa cómo cambia la última línea, aunque la etiqueta siga siendo la misma.
+Piensa en ello como cambiar la forma en la que interpretamos un dato: el texto `'20'` puede convertirse en el número `20`.
 
-## Laboratorio práctico
+Estas son las funciones de conversión más habituales:
 
-**Objetivo:** identificar tipos, convertir valores y provocar un error de conversión.
+| Función   | ¿Qué hace?            | Ejemplo                |
+| --------- | --------------------- | ---------------------- |
+| `int()`   | Convierte a entero.   | `int('20')` → `20`     |
+| `float()` | Convierte a decimal.  | `float('2.5')` → `2.5` |
+| `str()`   | Convierte a texto.    | `str(20)` → `'20'`     |
+| `bool()`  | Convierte a booleano. | `bool(0)` → `False`    |
 
-**Archivo:** `tipos.py` en tu carpeta de proyecto.
+Probemos las conversiones:
 
-**Pasos:**
+```python
+edad = int('20')
+altura = float('1.75')
+numero_como_texto = str(8)
 
-1. Crea cinco variables: `edad = 30`, `altura = 1.75`, `nombre = 'Ana'`, `activo = True` y `resultado = None`.
-2. Muestra cada una con `print()` y su tipo con `type()`.
-3. Añade `edad_texto = str(edad)` y muestra `type(edad_texto)`.
-4. Añade `numero = int('42')` y muestra `numero + 1`.
-5. Sustituye la línea anterior por `numero = int('42.0')`, guarda y ejecuta para ver el `ValueError`.
-6. Corrige la línea usando `float('42.0')` y ejecuta una última vez.
+print(edad + 1)
+print(altura)
+print(numero_como_texto)
+```
 
-**Resultado esperado:** en el paso 4, `numero + 1` muestra `43`. En el paso 5 aparece:
+Resultado:
+
+```text
+21
+1.75
+8
+```
+
+La conversión no modifica automáticamente el valor original. Crea un valor convertido que podemos guardar en otra variable o utilizar directamente. El separador decimal es el punto, no la coma: `float('2.5')` funciona, mientras que `float('2,5')` produce un `ValueError`.
+
+### ¿Qué ocurre si la conversión no es posible?
+
+No todos los textos se pueden convertir a cualquier tipo.
+
+Por ejemplo:
+
+```python
+int('hola')
+```
+
+Python no puede convertir la palabra `'hola'` en un número entero, así que muestra un error llamado `ValueError`.
+
+También hay que tener cuidado con los decimales:
+
+```python
+int('3.5')   # Produce ValueError
+float('3.5') # Funciona: devuelve 3.5
+```
+
+Y recuerda: `int(3.9)` devuelve `3`. Elimina la parte decimal, no redondea el número.
+
+### Un caso muy habitual: `input()`
+
+Cuando pedimos información al usuario con `input()`, Python recibe siempre texto, aunque la persona escriba un número.
+
+```python
+edad = input('¿Cuántos años tienes? ')
+print(type(edad))
+```
+
+Si escribimos `28`, el tipo seguirá siendo `str`.
+
+Para poder hacer cálculos, debemos convertir ese texto:
+
+```python
+edad = int(input('¿Cuántos años tienes? '))
+print(edad + 1)
+```
+
+Así, si la persona escribe `28`, el programa mostrará `29`.
+
+**Idea clave:** cuando un dato viene de `input()`, pregúntate si necesitas texto o un número. Si necesitas calcular, tendrás que convertirlo.
+
+## 3. Mezclar texto y números
+
+Una confusión muy común al empezar es intentar unir texto y números con el operador `+`.
+
+Observa:
+
+```python
+nombre = 'Marta'
+edad = 25
+
+print('Hola, ' + nombre)
+print('Edad: ' + str(edad))
+```
+
+¿Por qué usamos `str(edad)`? Porque `edad` es un número y, para unirlo a una cadena con `+`, primero debemos convertirlo en texto.
+
+Si escribimos esto:
+
+```python
+print('Edad: ' + edad)
+```
+
+Python muestra un `TypeError`: no puede concatenar directamente una cadena y un entero. La operación `+` entre textos se llama **concatenación** y exige que ambos operandos sean texto.
+
+Hay dos formas sencillas de evitarlo.
+
+**Opción 1: usar varios elementos en `print()`**
+
+```python
+print('Edad:', edad)
+```
+
+**Opción 2: utilizar una f-string**
+
+```python
+print(f'Hola, {nombre}. Tienes {edad} años.')
+```
+
+Las f-strings permiten insertar variables dentro de un texto escribiéndolas entre llaves `{}`. Son muy prácticas y las utilizaremos a menudo.
+
+## 4. Ejemplo paso a paso: nuestra ficha de lectura
+
+Vamos a crear una pequeña ficha para guardar información sobre un libro. Así veremos cómo se combinan los distintos tipos.
+
+```python
+titulo = 'El principito'
+paginas = 96
+horas_lectura = 2.5
+terminado = True
+valoracion = None
+
+print(f'Título: {titulo}')
+print(f'Páginas: {paginas}')
+print(f'Horas de lectura: {horas_lectura}')
+print(f'¿Lo he terminado?: {terminado}')
+print(f'Valoración: {valoracion}')
+```
+
+Resultado:
+
+```text
+Título: El principito
+Páginas: 96
+Horas de lectura: 2.5
+¿Lo he terminado?: True
+Valoración: None
+```
+
+Cada variable utiliza el tipo que mejor representa su información:
+
+- `titulo` es `str`, porque guarda texto.
+- `paginas` es `int`, porque contamos páginas enteras.
+- `horas_lectura` es `float`, porque puede incluir decimales.
+- `terminado` es `bool`, porque solo puede ser verdadero o falso.
+- `valoracion` es `NoneType`, porque todavía no hemos dado una valoración.
+
+**Prueba a cambiarlo:** sustituye `valoracion = None` por `valoracion = 9`. ¿Qué tipo tiene ahora esa variable?
+
+## 5. Practica en tu ordenador
+
+Crea un archivo llamado `tipos.py` y realiza estas actividades. No hace falta que las hagas todas de memoria: consulta los ejemplos anteriores cuando lo necesites.
+
+1. Crea una variable `nombre` con tu nombre y otra `edad` con tu edad.
+2. Crea una variable `altura` con un número decimal.
+3. Crea una variable `estudia_python` con el valor `True`.
+4. Crea una variable `proxima_clase` con el valor `None`.
+5. Muestra cada variable con `print()` y comprueba su tipo con `type()`.
+6. Convierte tu edad a texto con `str()` y guarda el resultado en `edad_texto`.
+7. Convierte el texto `'42'` a entero y súmale `8`.
+8. Cambia `'42'` por `'42.0'` en la conversión a `int()` del paso anterior, ejecuta para ver el `ValueError` y corrige la línea usando `float('42.0')`.
+
+**Resultado esperado:** en el paso 7 se muestra `50`. En el paso 8 aparece un error como:
 
 ```text
 ValueError: invalid literal for int() with base 10: '42.0'
 ```
 
-Tras el paso 6, el programa vuelve a terminar sin errores.
+Tras corregir con `float('42.0')`, la suma muestra `50.0`.
 
-**Cómo comprobarlo:** el tipo de `edad_texto` debe ser `<class 'str'>` aunque su contenido sea `30`.
+**Cómo comprobarlo:** el tipo de `edad_texto` debe ser `<class 'str'>` aunque su contenido sea un número.
 
 **Errores previsibles y pistas:**
 
@@ -200,53 +339,53 @@ Tras el paso 6, el programa vuelve a terminar sin errores.
 - Si aparece `NameError`, revisa que la variable se haya creado antes de pasarla a `type()`.
 - Si el error de conversión señala otra línea, busca otro `int()` con texto decimal.
 
-## Errores frecuentes y depuración
+## 6. Errores habituales
 
-| Síntoma                                                     | Causa probable                     | Cómo localizarlo y corregirlo                                        |
-| ----------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------- |
-| `ValueError: invalid literal for int() with base 10: '3.5'` | Se pasó un texto decimal a `int()` | Usa `float()` o un texto sin decimales                               |
-| `TypeError: can only concatenate str (not "int") to str`    | Se sumó texto y número con `+`     | Convierte el número con `str()` o usa varios argumentos en `print()` |
-| `NameError: name 'None' is not defined`                     | Se escribió `none` en minúsculas   | Escribe `None` con mayúscula inicial                                 |
-| Salida idéntica para un número y un texto                   | `print()` no muestra el tipo       | Añade `type(valor)` a la comprobación                                |
-| `2.0` se muestra con decimal y `2` sin él                   | Uno es `float` y el otro, `int`    | Es correcto: el tipo se refleja en la salida                         |
+| Si ocurre esto...                                                                       | Probablemente pasa esto...                             | Puedes solucionarlo así...                                                         |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| No puedes sumar `'5'` y `3`.                                                            | Uno es texto y el otro es número.                      | Convierte el texto con `int()` o `float()`.                                        |
+| Aparece `ValueError: invalid literal for int() with base 10: '3.5'` (o con otro texto). | El contenido no se puede convertir al tipo solicitado. | Comprueba qué texto estás intentando convertir y usa `float()` si tiene decimales. |
+| Aparece `TypeError` al unir texto y número.                                             | Estás mezclando tipos incompatibles con `+`.           | Utiliza `str()`, varios argumentos de `print()` o una f-string.                    |
+| `input()` no permite hacer una suma numérica.                                           | `input()` devuelve texto.                              | Convierte el resultado con `int()` o `float()`.                                    |
+| Escribes `none` y Python no lo reconoce.                                                | Python distingue mayúsculas y minúsculas.              | Escribe `None`, con N mayúscula.                                                   |
 
-Cuando una conversión falla, lee el valor entre comillas del mensaje: es exactamente el texto que Python intentó convertir.
+Un buen hábito cuando algo no funciona es comprobar el tipo con `type()`. Muchas veces el problema está ahí. Cuando una conversión falla, lee el valor entre comillas del mensaje: es exactamente el texto que Python intentó convertir.
 
 ## Buenas prácticas y criterio profesional
 
 - **Regla del lenguaje:** cada valor tiene un tipo; las conversiones devuelven valores nuevos.
 - **Convención aceptada:** usar `float` para magnitudes con decimales y `int` para conteos.
-- **Preferencia de estilo:** pasar varios argumentos a `print()` antes que concatenar textos y números.
+- **Preferencia de estilo:** pasar varios argumentos a `print()` o usar f-strings antes que concatenar textos y números.
 - **Decisión de contexto:** `None` es una opción honrada para «todavía no hay dato»; no lo sustituyas por `0` o `''` si esos valores tienen significado.
 
 Un error de tipo suele aparecer en la frontera entre datos externos —lo que escribes en la terminal— y datos internos —lo que tu programa calcula—. Conviene convertir una sola vez, justo al recibir el dato.
 
-## Ejercicios
+## 7. Ejercicios
 
-Intenta cada ejercicio antes de abrir su solución.
+Intenta resolver cada ejercicio por tu cuenta antes de abrir la solución.
 
-### Ejercicio 1. Nivel 1 — Comprensión
+### Ejercicio 1. Reconoce los tipos
 
-Escribe el tipo de cada valor y la salida de `type()`:
+Indica qué tipo tiene cada uno de estos valores y qué mostraría `type()` para cada uno:
 
-1. `7`
-2. `7.0`
-3. `'7'`
+1. `15`
+2. `15.0`
+3. `'Quince'`
 4. `False`
 5. `None`
 
-**Criterios de aceptación:** cinco tipos correctos y cinco salidas correctas.
+**Criterios de aceptación:** cinco tipos correctos y cinco salidas de `type()` correctas.
 
 <details>
 <summary>Ver la solución del ejercicio 1</summary>
 
 #### Resolución
 
-1. `int` → `<class 'int'>`.
-2. `float` → `<class 'float'>`.
-3. `str` → `<class 'str'>`.
-4. `bool` → `<class 'bool'>`.
-5. `NoneType` → `<class 'NoneType'>`.
+1. `15` → `int` (`<class 'int'>`), porque es un número entero.
+2. `15.0` → `float` (`<class 'float'>`), porque tiene parte decimal.
+3. `'Quince'` → `str` (`<class 'str'>`), porque es texto entre comillas.
+4. `False` → `bool` (`<class 'bool'>`), porque es un valor verdadero/falso.
+5. `None` → `NoneType` (`<class 'NoneType'>`), porque representa la ausencia de valor.
 
 #### Por qué funciona
 
@@ -259,16 +398,22 @@ El tipo se decide al crear el valor: las comillas hacen texto, el punto hace dec
 
 #### Errores habituales
 
-- Creer que `7.0` es entero por «valer lo mismo» que `7`.
+- Creer que `15.0` es entero por «valer lo mismo» que `15`.
 - Escribir `none` o `false` en minúsculas.
 
 </details>
 
-### Ejercicio 2. Nivel 2 — Aplicación
+### Ejercicio 2. Convierte los datos
 
-Crea `conversiones.py`: convierte el texto `'18'` a entero, el texto `'1.80'` a decimal y el número `7` a texto. Muestra cada resultado junto a su tipo.
+Crea tres variables:
 
-**Criterios de aceptación:** tres conversiones correctas y tres líneas de salida con `type()`.
+- `edad`: convierte el texto `'32'` a entero.
+- `precio`: convierte el texto `'12.50'` a decimal.
+- `codigo`: convierte el número `1234` a texto.
+
+Muestra los valores y sus tipos.
+
+**Criterios de aceptación:** tres conversiones correctas y tres líneas de salida con sus tipos.
 
 <details>
 <summary>Ver la solución del ejercicio 2</summary>
@@ -276,26 +421,28 @@ Crea `conversiones.py`: convierte el texto `'18'` a entero, el texto `'1.80'` a 
 #### Resolución
 
 ```python
-edad = int('18')
-altura = float('1.80')
-numero_texto = str(7)
+edad = int('32')
+precio = float('12.50')
+codigo = str(1234)
 
-print('Edad:', edad, type(edad))
-print('Altura:', altura, type(altura))
-print('Como texto:', numero_texto, type(numero_texto))
+print(edad, type(edad))
+print(precio, type(precio))
+print(codigo, type(codigo))
 ```
 
 Salida esperada:
 
 ```text
-Edad: 18 <class 'int'>
-Altura: 1.8 <class 'float'>
-Como texto: 7 <class 'str'>
+32 <class 'int'>
+12.5 <class 'float'>
+1234 <class 'str'>
 ```
+
+Fíjate en que `codigo` es texto, aunque solo contenga cifras.
 
 #### Por qué funciona
 
-Cada función de conversión devuelve un valor nuevo del tipo pedido. `float('1.80')` muestra `1.8`: el valor es el mismo, la representación no conserva el cero final.
+Cada función de conversión devuelve un valor nuevo del tipo pedido. `float('12.50')` muestra `12.5`: el valor es el mismo, la representación no conserva el cero final.
 
 #### Conceptos utilizados
 
@@ -304,68 +451,78 @@ Cada función de conversión devuelve un valor nuevo del tipo pedido. `float('1.
 
 #### Errores habituales
 
-- Usar `int('1.80')`, que provoca un `ValueError`.
-- Esperar que `str(7)` añada comillas a la salida: las comillas delimitan el texto en el código, no se imprimen.
+- Usar `int('12.50')`, que provoca un `ValueError`.
+- Esperar que `str(1234)` añada comillas a la salida: las comillas delimitan el texto en el código, no se imprimen.
 
 </details>
 
-### Ejercicio 3. Nivel 3 — Transferencia
+### Ejercicio 3. Arregla el error
 
-Esta línea se detiene con un error. Explica por qué y ofrece dos correcciones distintas:
+Este programa da error. ¿Por qué? Corrígelo.
 
 ```python
-print('Total:' + 25)
+edad = 25
+print('Tengo ' + edad + ' años')
 ```
 
-**Criterios de aceptación:** error identificado como `TypeError` y dos correcciones que muestren `Total:25` o `Total: 25`.
+**Criterios de aceptación:** error identificado como `TypeError` y dos correcciones que muestren `Tengo 25 años` o un mensaje equivalente sin error.
 
 <details>
 <summary>Ver la solución del ejercicio 3</summary>
 
 #### Resolución
 
-El error es:
+El problema es que intentamos unir cadenas de texto con un número usando `+`. Python muestra un `TypeError` porque no puede concatenar directamente una cadena y un entero.
 
-```text
-TypeError: can only concatenate str (not "int") to str
-```
-
-Dos correcciones:
+Podemos convertir la edad a texto:
 
 ```python
-print('Total:' + str(25))
-print('Total:', 25)
+edad = 25
+print('Tengo ' + str(edad) + ' años')
 ```
 
-Salidas esperadas:
+O, de forma más cómoda, utilizar una f-string:
+
+```python
+edad = 25
+print(f'Tengo {edad} años')
+```
+
+Ambas soluciones muestran:
 
 ```text
-Total:25
-Total: 25
+Tengo 25 años
 ```
-
-La segunda añade un espacio porque `print()` separa sus argumentos con un espacio.
 
 #### Por qué funciona
 
-`+` entre cadenas concatena y exige texto en ambos lados. En la primera corrección convertimos el número; en la segunda evitamos la concatenación y dejamos que `print()` formatee los argumentos.
+`+` entre cadenas concatena y exige texto en ambos lados. En la primera corrección convertimos el número con `str()`; en la segunda evitamos la concatenación y dejamos que la f-string inserte el número en el texto.
 
 #### Conceptos utilizados
 
 - Concatenación de textos.
 - Conversión con `str()`.
-- Argumentos múltiples de `print()`.
+- f-strings.
 
 #### Errores habituales
 
-- Escribir `'Total:' + '25'` y creer que se ha calculado algo: es texto desde el principio.
+- Escribir `'Tengo ' + '25' + ' años'` y creer que se ha calculado algo: es texto desde el principio.
 - Cambiar las comillas por paréntesis sin convertir el número.
 
 </details>
 
-### Reto opcional
+### Reto opcional. ¿Qué devuelve `bool()`?
 
-Comprueba en el REPL qué devuelven `bool(0)`, `bool(1)`, `bool('')` y `bool('hola')`. Anota los cuatro resultados y una regla que los explique.
+Prueba estas instrucciones:
+
+```python
+print(bool(0))
+print(bool(1))
+print(bool(''))
+print(bool('hola'))
+```
+
+Antes de ejecutarlas, intenta adivinar qué aparecerá.
 
 **Criterio de aceptación:** cuatro resultados correctos y una regla que distinga 0 de 1 y texto vacío de texto con contenido.
 
@@ -381,11 +538,13 @@ False
 True
 ```
 
-Regla: el cero y el texto vacío se convierten en `False`; un número distinto de cero y un texto con contenido se convierten en `True`.
+Como primera regla, puedes recordar que el número `0` y el texto vacío se consideran falsos. Los números distintos de cero y los textos que contienen algo se consideran verdaderos.
+
+¡Ojo! `bool('False')` devuelve `True`: aunque el texto diga «False», sigue siendo una cadena no vacía.
 
 #### Por qué funciona
 
-`bool()` clasifica los valores según tengan contenido o no. La regla general —los llamados valores verdaderos y falsos— se estudiará en la siguiente unidad.
+`bool()` clasifica los valores según tengan contenido o no. La regla general —los llamados valores verdaderos y falsos— se estudiará en la unidad de control de flujo.
 
 #### Conceptos utilizados
 
@@ -403,34 +562,45 @@ Regla: el cero y el texto vacío se convierten en `False`; un número distinto d
 
 Todavía no corresponde. Cuando empiece el gestor de tareas, cada tarea guardará un título (`str`), una prioridad (`int`), un estado (`bool`) y, quizá, una fecha todavía no asignada (`None`). Esta lección fija esos cuatro tipos antes de escribir la aplicación.
 
-## Resumen
+## 8. Qué debes recordar
 
-Ideas clave:
-
-- `int`, `float`, `str`, `bool` y `None` son los tipos básicos de esta parte del curso.
-- `type()` revela el tipo de un valor.
-- `int()`, `float()`, `str()` y `bool()` convierten explícitamente.
-- Una conversión falla si el texto no tiene el formato esperado.
+- Un tipo de dato indica qué clase de información guarda un valor.
+- Los cinco tipos básicos son `int`, `float`, `str`, `bool` y `NoneType`.
+- `type()` nos permite averiguar el tipo de un valor.
+- Podemos convertir valores con `int()`, `float()`, `str()` y `bool()`.
+- `input()` siempre devuelve texto. Si queremos hacer cálculos, debemos convertirlo.
+- Para mostrar texto junto con números podemos usar varios argumentos de `print()` o f-strings.
+- `None` significa que todavía no tenemos un valor.
 - Imprimir un dato no revela su tipo: `42` y `'42'` se ven igual.
+- Una conversión falla si el texto no tiene el formato esperado.
 
-Comprueba que puedes:
+### Antes de pasar a la siguiente lección...
 
-- Distinguir un entero de un decimal y de un texto numérico.
-- Convertir un texto a número y explicar un `ValueError`.
-- Evitar un `TypeError` al mezclar texto y número.
-- Usar `None` para representar ausencia de dato.
+Comprueba que puedes responder estas preguntas:
 
-## Mini-proyecto: ficha de lectura con tipos
+- ¿Qué diferencia hay entre `25` y `'25'`?
+- ¿Qué tipo devuelve `input()`?
+- ¿Cómo convertirías el texto `'3.5'` a decimal?
+- ¿Para qué utilizarías `None`?
+- ¿Por qué puede aparecer un `TypeError` al unir texto y números?
 
-Crea `lectura.py` con una ficha que use los cinco tipos. El título será texto, las páginas vendrán del texto `'120'` convertido a entero, las horas serán `2.5`, `terminada` será `False` y `resumen` valdrá `None`. Muestra cada dato con una etiqueta y su tipo cuando aporte claridad.
+Si alguna respuesta te cuesta, vuelve al ejemplo correspondiente y ejecútalo. Aprender programación consiste también en probar, equivocarse y observar qué ocurre.
 
-1. Crea las cinco variables con nombres descriptivos.
-2. Convierte `'120'` con `int()` antes de guardarlo.
-3. Muestra el título y las páginas con etiquetas.
-4. Muestra las horas y su tipo, el estado y el resumen.
-5. Cambia `resumen` por un texto corto y vuelve a ejecutar.
+## 9. Mini-proyecto: crea tu ficha de lectura
 
-**Criterios de aceptación:** las páginas son `120` y su tipo `int`; las horas mantienen el punto decimal; `terminada` es `False` sin comillas; el programa termina sin errores antes y después del cambio del resumen.
+Vamos a terminar aplicando todo lo aprendido. Crea un archivo llamado `lectura.py` que guarde estos datos:
+
+- Título del libro: `'El principito'`.
+- Número de páginas: convierte el texto `'96'` a entero.
+- Horas de lectura: `2.5`.
+- ¿Lo has terminado?: `False`.
+- Valoración: `None`, porque todavía no lo has valorado.
+
+Muestra toda la información con mensajes claros. Puedes utilizar f-strings.
+
+Cuando termines, cambia la valoración por un número y vuelve a ejecutar el programa.
+
+**Criterios de aceptación:** las páginas son `96` y su tipo es `int`; las horas mantienen el punto decimal; `terminado` es `False` sin comillas; el programa termina sin errores antes y después del cambio de la valoración.
 
 <details>
 <summary>Ver una posible solución del mini-proyecto</summary>
@@ -438,63 +608,62 @@ Crea `lectura.py` con una ficha que use los cinco tipos. El título será texto,
 #### Resolución
 
 ```python
-titulo = 'Tipos de datos en Python'
-paginas = int('120')
+titulo = 'El principito'
+paginas = int('96')
 horas = 2.5
-terminada = False
-resumen = None
+terminado = False
+valoracion = None
 
-print('Título:', titulo)
-print('Páginas:', paginas, type(paginas))
-print('Horas:', horas, type(horas))
-print('Terminada:', terminada)
-print('Resumen:', resumen)
-
-resumen = 'Tipos básicos y conversiones'
-print('Resumen actualizado:', resumen)
+print(f'Título: {titulo}')
+print(f'Páginas: {paginas}')
+print(f'Horas de lectura: {horas}')
+print(f'¿Terminado?: {terminado}')
+print(f'Valoración: {valoracion}')
 ```
 
 Salida esperada:
 
 ```text
-Título: Tipos de datos en Python
-Páginas: 120 <class 'int'>
-Horas: 2.5 <class 'float'>
-Terminada: False
-Resumen: None
-Resumen actualizado: Tipos básicos y conversiones
+Título: El principito
+Páginas: 96
+Horas de lectura: 2.5
+¿Terminado?: False
+Valoración: None
 ```
+
+Si después escribimos `valoracion = 9`, la variable deja de contener `None` y pasa a contener un entero. La línea de la valoración muestra entonces `Valoración: 9`.
 
 #### Por qué funciona
 
-La conversión a entero funciona porque `'120'` no tiene decimales. `None` representa que aún no hay resumen y se sustituye por un texto cuando existe. Cada `print()` admite varios argumentos, así que no hace falta concatenar.
+La conversión a entero funciona porque `'96'` no tiene decimales. `None` representa que aún no hay valoración y se sustituye por un número cuando existe. Las f-strings insertan cada variable dentro del texto usando llaves.
 
 #### Conceptos utilizados
 
 - Los cinco tipos de la lección.
 - Conversión explícita con `int()`.
-- `type()` como comprobación.
+- f-strings para mostrar datos.
 - Ausencia de valor con `None`.
 
 #### Errores habituales
 
-- Escribir `paginas = int(120)`: ya es entero, la conversión es innecesaria.
-- Escribir `horas = 2,5`: la coma no es separador decimal en Python.
-- Poner `terminada = 'False'`: sería texto, no booleano.
+- Escribir `paginas = int(96)`: ya es entero, la conversión es innecesaria.
+- Escribir `horas = 2,5`: la coma no es el separador decimal en Python.
+- Poner `terminado = 'False'`: sería texto, no un booleano.
+- Escribir `none` o `false` en minúsculas.
 
 </details>
 
 ## Tu entrega o autoevaluación
 
-1. Ejecuta `lectura.py` y comprueba la salida de seis líneas.
-2. Cambia `'120'` por `'120.5'`, observa el `ValueError` y vuelve a corregirlo.
-3. Compara tus respuestas con las soluciones ocultas.
+1. Ejecuta `lectura.py` y comprueba las cinco líneas de salida.
+2. Cambia `valoracion = None` por `valoracion = 9` y comprueba que ahora se muestra `9` y que su tipo es `int`.
+3. Cambia `'96'` por `'96.5'` en `int()`, observa el `ValueError` y vuelve a corregirlo.
+4. Compara tus respuestas con las soluciones ocultas.
 
 Criterios de revisión: identificación de tipos, conversiones correctas, explicación del error de conversión y uso de `None`.
-
-**Estado:** lección «Tipos primitivos», pendiente de autoevaluación. Siguiente lección: «Operadores».
 
 ## Recursos
 
 - [Standard types — The Python Standard Library](https://docs.python.org/3/library/stdtypes.html): descripción oficial de los tipos numéricos, texto y `None`.
-- [Built-in functions — type(), int(), float(), str(), bool()](https://docs.python.org/3/library/functions.html#type): referencia oficial de las funciones usadas en la lección.
+- [Built-in functions — type(), int(), float(), str(), bool(), input()](https://docs.python.org/3/library/functions.html): referencia oficial de las funciones usadas en la lección.
+- [Formatted string literals (f-strings)](https://docs.python.org/3/reference/lexical_analysis.html#f-strings): sintaxis oficial de las cadenas formateadas.

@@ -41,7 +41,7 @@ Si la condición ya es falsa la primera vez, el bloque no se ejecuta ni una sola
 
 Dos patrones aparecen una y otra vez:
 
-- Un **contador** registra cuántas iteraciones se han realizado. Empieza normalmente en `0` y se incrementa con `contador += 1`.
+- Un **contador** registra cuántas iteraciones o elementos se han procesado. Empieza normalmente en `0` y se incrementa con `contador += 1`.
 - Un **acumulador** guarda un resultado que se va construyendo: una suma, un total de caracteres o un número de elementos válidos. Empieza con el valor neutro adecuado —`0` para una suma— y se actualiza en cada iteración.
 
 ```python
@@ -63,7 +63,7 @@ Iteraciones: 4
 
 `suma += contador` es la forma corta de `suma = suma + contador`, que ya viste en la lección de operadores. El orden de las dos actualizaciones importa: primero se añade el valor actual a `suma` y después se avanza `contador`. Si las intercambias, sumarás `2, 3, 4, 5` en lugar de `1, 2, 3, 4`.
 
-Después del bucle, `contador` vale `5`: es el primer valor que hizo falsa la condición. Por eso el número de iteraciones es `contador - 1`, no `contador`. Este detalle explica muchos errores de uno de más.
+Después del bucle, `contador` vale `5`: es el primer valor que hizo falsa la condición. Por eso el número de iteraciones es `contador - 1`, no `contador`. Este detalle explica muchos errores de uno de más o de menos.
 
 ## Condición de parada y bucles infinitos
 
@@ -116,7 +116,7 @@ El `3` no aparece porque `continue` impide llegar al `print()`. El `5` no aparec
 
 Fíjate en que `numero += 1` está **antes** de los dos `if`. Si lo dejaras al final, la iteración del `3` saltaría la actualización y el bucle se repetiría siempre con `numero == 3`. Regla práctica: en un `while`, actualiza la variable de control antes de cualquier `continue`.
 
-## Ejemplo guiado
+## Ejemplo guiado: registrar palabras
 
 **Problema:** pedir palabras una a una y mostrar cuántas se han registrado y cuántos caracteres suman, hasta que se escriba `fin`.
 
@@ -158,9 +158,9 @@ Total final: 3 registros, 13 caracteres
 - La última `input()` del bloque lee la palabra siguiente. Sin esa línea, la condición se repetiría siempre con la misma palabra.
 - El centinela `fin` no se cuenta: se comprueba antes de entrar al bloque, no dentro.
 
-**Modificación propuesta:** escribe `FIN` con mayúsculas y con un espacio delante. Gracias a `.strip().lower()` el programa sigue terminando. Predice qué ocurriría si quitaras esa normalización.
+**Modificación propuesta:** escribe `FIN` con mayúsculas y con espacios alrededor, por ejemplo uno delante y otro detrás. Gracias a `.strip().lower()` el programa sigue terminando. Predice qué ocurriría si quitaras esa normalización.
 
-## Laboratorio práctico
+## Laboratorio práctico: contadores, `continue` y `break`
 
 **Objetivo:** practicar contadores, `continue` y `break` en un mismo bucle.
 
@@ -178,37 +178,51 @@ Total final: 3 registros, 13 caracteres
    ```
 
 2. Comprueba que aparecen cinco líneas, de `Numero: 1` a `Numero: 5`.
-3. Sustituye el bucle por esta versión: empieza en `0`, avanza la variable antes de decidir, descarta los pares con `continue` y muestra los impares. Ejecútala y anota la salida.
-4. Añade este `if` justo después de `numero += 1`, y fuera del bucle la línea `print(f'Ultimo numero visitado: {numero}')`:
+3. Sustituye el bucle por esta versión, que empieza en `0`, avanza la variable antes de decidir, descarta los pares con `continue` y muestra los impares:
+
+   ```python
+   numero = 0
+   while numero < 5:
+       numero += 1
+       if numero % 2 == 0:
+           continue
+       print(f'Impar: {numero}')
+   ```
+
+   La salida es `Impar: 1`, `Impar: 3` e `Impar: 5`.
+
+4. Predice el valor que tendrá `numero` cuando el bucle termine.
+5. Añade este `if` justo después de `numero += 1`, y fuera del bucle la línea `print(f'Ultimo numero visitado: {numero}')`:
 
    ```python
        if numero == 4:
            break
    ```
 
-5. Predice el valor final de `numero` antes de ejecutar el paso 4.
+   Ejecuta el programa y comprueba tu predicción anterior.
 
-**Resultado esperado:** el paso 1 imprime los cinco números; el paso 3 imprime `Impar: 1`, `Impar: 3` e `Impar: 5`; el paso 4 imprime `Impar: 1`, `Impar: 3` y `Ultimo numero visitado: 4`.
+**Resultado esperado:** el paso 1 imprime los cinco números; el paso 3 imprime `Impar: 1`, `Impar: 3` e `Impar: 5`; el paso 5 imprime `Impar: 1`, `Impar: 3` y `Ultimo numero visitado: 4`.
 
 **Cómo comprobarlo:** el `5` ya no aparece porque `break` detiene el bucle en el `4`; la última línea confirma que la variable vale `4` al salir.
 
 **Errores previsibles y pistas:**
 
 - Si el programa no termina, busca el `numero += 1`: debe estar antes de cualquier `continue`.
-- Si aparece el `4` en el paso 4, revisa que el `break` esté indentado dentro del `while`, no fuera.
+- Si en el paso 5 aparece `Impar: 5` o `Ultimo numero visitado: 5`, revisa que el `break` esté indentado dentro del `while` y se ejecute antes del `continue` y del `print()`.
+- Si aparece `Impar: 4`, revisa la condición de paridad: el `continue` debe descartar los pares con `numero % 2 == 0`.
 - Si el paso 3 imprime también pares, comprueba que la condición sea `numero % 2 == 0` y que el `continue` esté antes del `print()`.
 
 ## Errores frecuentes y depuración
 
-| Síntoma                                                                     | Causa probable                                                | Cómo localizarlo y corregirlo                                        |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `IndentationError: expected an indented block after 'while' statement`      | Falta el bloque indentado después de los dos puntos           | Indenta con cuatro espacios la primera sentencia del bucle           |
-| `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?` | Se escribió `while contador = 3:` en lugar de una comparación | Usa `while contador == 3:` o `while contador < 3:`                   |
-| `NameError: name 'fin' is not defined`                                      | El centinela de texto se escribió sin comillas                | Escribe `while palabra != 'fin':`                                    |
-| El bucle nunca termina                                                      | La variable de la condición no se actualiza                   | Añade la actualización dentro del bloque e interrumpe con `Ctrl + C` |
-| Se ejecuta una iteración de más o de menos                                  | Confusión entre `<` y `<=` en la condición                    | Traza los valores en una tabla: cuenta cuántas veces es verdadera    |
+| Síntoma                                                                     | Causa probable                                                                         | Cómo localizarlo y corregirlo                                                        |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `IndentationError: expected an indented block after 'while' statement`      | Falta el bloque indentado después de los dos puntos                                    | Indenta con cuatro espacios la primera sentencia del bucle                           |
+| `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?` | Se escribió `while contador = 3:` en lugar de una comparación                          | Usa `while contador == 3:` o `while contador < 3:`                                   |
+| `NameError: name 'fin' is not defined`                                      | El centinela de texto se escribió sin comillas                                         | Escribe `while palabra != 'fin':`                                                    |
+| El bucle nunca termina                                                      | La variable de la condición no se actualiza o no puede alcanzar la condición de salida | Revisa la inicialización, la actualización y la condición; interrumpe con `Ctrl + C` |
+| Se ejecuta una iteración de más o de menos                                  | Confusión entre `<` y `<=` en la condición o con el valor final del contador           | Traza los valores en una tabla: cuenta cuántas veces es verdadera                    |
 
-Los mensajes de error se han comprobado con Python 3.14.7. La última columna de la tabla de `NameError` puede incluir una sugerencia adicional según la versión, pero el nombre no definido es el mismo.
+Los mensajes concretos pueden variar ligeramente entre versiones de Python. Los de la tabla se han comprobado con Python 3.14.7: en esa versión, `IndentationError` añade al final `on line N` y `NameError` puede incluir una sugerencia como `Did you mean: 'bin'?`, pero el tipo de error y el nombre no definido son los mismos.
 
 Cuando un bucle no hace lo esperado, añade temporalmente `print()` con las variables de la condición al principio del bloque. Ver su evolución paso a paso suele bastar para encontrar el fallo; después quita esas líneas.
 
@@ -261,7 +275,7 @@ Con `numero == 2` se incrementa la variable y se ejecuta `continue`, de modo que
 
 - Condición de parada.
 - `continue` y actualización antes de saltar.
-- Trazación de variables.
+- Trazado de variables.
 
 #### Errores habituales
 
@@ -368,11 +382,11 @@ La primera `input()` se lee antes del bucle para poder evaluar el centinela. Cad
 
 - Pedir el dato solo antes del bucle: la condición se repetiría siempre con el primer pedido.
 - Olvidar `.lower()`: un `SALIR` en mayúsculas no detendría el bucle.
-- Contar el centinela fuera del bucle: `salir` no debe sumarse.
+- Contar el centinela: `salir` no debe sumarse.
 
 </details>
 
-### Reto opcional
+### Reto opcional — Pirámide de asteriscos
 
 Crea `piramide.py`. Con un `while` y la repetición de cadenas que viste en la lección de cadenas, imprime cuatro filas de asteriscos: la primera con uno, la segunda con dos, la tercera con tres y la cuarta con cuatro.
 
@@ -419,7 +433,7 @@ Salida esperada:
 
 ## Integración con el proyecto longitudinal
 
-Llega el momento de abrir el gestor de tareas. La convención de esta unidad son tres tareas y tres banderas booleanas, sin listas todavía:
+Vamos a ampliar el gestor de tareas que ya empezó a decidir en la lección anterior. La convención de esta unidad son tres tareas y tres banderas booleanas, sin listas todavía:
 
 ```python
 tarea1 = 'Comprar leche'
@@ -479,7 +493,7 @@ print(f'Resumen: marcadas {marcadas}; revisiones {revisadas}')
 
 Con las opciones `1`, `1`, `estado` y `fin`, la salida final es `Resumen: marcadas 1; revisiones 3`. El segundo `1` muestra `Comprar leche: ya está hecha` y no incrementa `marcadas`; `estado` muestra `Hechas: 1; revisiones: 3`.
 
-La comprobación de opción usa varias comparaciones con `and` porque las colecciones que permiten escribir algo parecido a `in` con grupos de valores se estudiarán en la unidad siguiente. Con lo que ya conoces, esta forma es correcta y legible.
+La comprobación de opción usa varias comparaciones con `and` porque la forma más cómoda de expresar «opción en un grupo de valores» —usar `in` con una colección— se estudiará en la unidad siguiente. Con lo que ya conoces, esta forma es correcta y legible.
 
 **Criterios de aceptación:** marcar la tarea 1 dos veces no incrementa `marcadas` la segunda; una opción como `x` no cuenta como revisión; escribir `fin` termina el programa y muestra el resumen.
 
@@ -489,7 +503,7 @@ Ideas clave:
 
 - Un bucle `while` repite un bloque mientras su condición sea verdadera.
 - La condición se comprueba antes de cada iteración; si ya es falsa, el bloque no se ejecuta.
-- Un contador cuenta pasadas y un acumulador construye un total; ambos se inicializan antes del bucle.
+- Un contador cuenta iteraciones o elementos y un acumulador construye un total; ambos se inicializan antes del bucle.
 - Toda condición de parada debe poder volverse falsa, salvo que haya un `break` explícito.
 - `break` sale del bucle; `continue` salta a la siguiente iteración.
 - Un centinela de texto se normaliza con `.strip().lower()` antes de compararlo.
@@ -503,13 +517,14 @@ Comprueba que puedes:
 
 ## Mini-proyecto: registro de minutos de estudio
 
-Crea `sesion.py`. Debe pedir minutos de estudio hasta que se escriba `fin`, descartar los valores negativos, acumular los válidos y avanzar cuando se alcancen `60` minutos.
+Crea `sesion.py`. Debe pedir minutos de estudio hasta que se escriba `fin`, descartar los valores negativos, acumular los válidos y terminar anticipadamente cuando se alcancen `60` minutos.
 
 1. Inicializa `total_minutos` y `registros` a `0`.
 2. Lee la primera entrada con `input(...).strip().lower()` y abre un `while` con el centinela `fin`.
 3. Convierte la entrada con `int()`. Si el número es negativo, muestra `Minuto negativo: registro descartado`, vuelve a pedir la entrada y usa `continue`.
 4. Suma el número a `total_minutos`, incrementa `registros` y muestra `Registros: X; minutos: Y` con una f-string.
-5. Si `total_minutos >= 60`, muestra `Objetivo de 60 minutos alcanzado` y usa `break`. Si no, pide la entrada siguiente. Cierra con una f-string `Resumen: {total_minutos} minutos en {registros} registros`.
+5. Si `total_minutos >= 60`, muestra `Objetivo de 60 minutos alcanzado` y usa `break`. Si no, pide la entrada siguiente.
+6. Al salir del bucle, muestra con una f-string `Resumen: {total_minutos} minutos en {registros} registros`.
 
 **Criterios de aceptación:** con `25`, `-5`, `20` y `fin`, el resumen es `Resumen: 45 minutos en 2 registros` y el negativo aparece como descartado; con `25`, `-5` y `40`, el programa termina por `break` antes de pedir más datos y el resumen es `Resumen: 65 minutos en 2 registros`.
 

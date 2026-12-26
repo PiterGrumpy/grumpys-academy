@@ -1,6 +1,6 @@
 ---
 title: 'Entrada y salida'
-description: 'input(), print(), separadores y finales; conversión de entradas y validación elemental de datos introducidos.'
+description: 'print() con sep y end, input(), conversión de entradas, f-strings, validación elemental y lectura de errores de conversión.'
 course: python
 unit: 'Primeros Pasos'
 order: 10
@@ -8,30 +8,118 @@ order: 10
 
 # Entrada y salida
 
-## `input()`: leer desde la terminal
+## ¿Cómo se comunica un programa con una persona?
 
-Hasta ahora, los datos de nuestros programas estaban escritos en el código. Con `input()` el programa puede preguntar al usuario y usar su respuesta.
+Hasta ahora hemos escrito programas que trabajan con valores definidos directamente en el código. Por ejemplo, podemos guardar un nombre en una variable y mostrarlo. Pero un programa resulta mucho más útil cuando puede **mostrar información** y también **recibir datos de quien lo utiliza**.
+
+En Python distinguimos dos operaciones:
+
+- **Salida:** el programa muestra información. La herramienta más habitual al empezar es `print()`.
+- **Entrada:** el programa recibe información escrita por la persona. Para ello utilizamos `input()`.
+
+En esta lección aprenderás a combinar ambas para crear pequeños programas interactivos.
+
+## Mostrar información con print()
+
+La función `print()` muestra en pantalla los valores que le pasamos:
+
+```python
+print('Hola')
+print(25)
+print(3 + 4)
+```
+
+Salida:
+
+```text
+Hola
+25
+7
+```
+
+Fíjate en que `print()` puede mostrar texto, números y también el resultado de una expresión. Primero Python evalúa lo que hay dentro de los paréntesis y después muestra el resultado.
+
+### Mostrar varios valores
+
+Puedes pasar varios argumentos separados por comas:
+
+```python
+nombre = 'Lucía'
+edad = 20
+print('Nombre:', nombre, 'Edad:', edad)
+```
+
+En este ejemplo, `print()` separa los argumentos con un espacio de forma predeterminada.
+
+Salida:
+
+```text
+Nombre: Lucía Edad: 20
+```
+
+### Los parámetros sep y end
+
+`print()` tiene algunos parámetros útiles:
+
+- `sep` indica qué separador se coloca entre los argumentos. Por defecto es un espacio.
+- `end` indica qué se añade al final. Por defecto es un salto de línea.
+
+```python
+print('2026', '12', '24', sep='-')
+print('Hola', end=' ')
+print('de nuevo')
+```
+
+Salida:
+
+```text
+2026-12-24
+Hola de nuevo
+```
+
+La primera llamada no baja de línea porque `end=' '` sustituye el salto de línea por un espacio; la segunda continúa justo donde terminó la anterior. Otro ejemplo:
+
+```python
+print('Cargando', end='...')
+print('listo')
+```
+
+Salida:
+
+```text
+Cargando...listo
+```
+
+No necesitas memorizar todos los parámetros ahora. Quédate con la idea: puedes controlar cómo se presenta la información.
+
+## Recibir información con input()
+
+La función `input()` detiene momentáneamente el programa y espera a que la persona escriba algo y pulse Intro:
 
 ```python
 nombre = input('¿Cómo te llamas? ')
-print('Hola', nombre)
+print('¡Hola,', nombre)
 ```
 
-Diálogo de consola —lo que escribes aparece después del signo de pregunta—:
+Una posible ejecución sería:
 
 ```text
-¿Cómo te llamas? Ana
-Hola Ana
+¿Cómo te llamas? Alex
+¡Hola, Alex
 ```
 
-`input()` hace tres cosas: muestra el texto del paréntesis, espera a que escribas algo y pulses `Enter`, y devuelve lo escrito. Guardamos ese resultado en `nombre` y después lo usamos en `print()`.
+El texto que aparece dentro de `input()` es un mensaje o indicación. No es obligatorio, pero ayuda a saber qué dato se espera. El valor que devuelve `input()` se guarda en la variable `nombre`.
 
-El dato devuelto por `input()` es **siempre** texto (`str`), aunque escribas números. Esta comprobación lo confirma:
+> **Idea fundamental:** `input()` siempre devuelve texto (`str`), aunque la persona escriba números. Python no convierte automáticamente esa respuesta en un entero o decimal.
+
+Puedes comprobarlo con `type()`:
 
 ```python
 edad = input('Edad: ')
 print(edad, type(edad))
 ```
+
+Salida:
 
 ```text
 Edad: 20
@@ -40,72 +128,60 @@ Edad: 20
 
 El `20` de la salida es texto, no un número.
 
-## Convertir la entrada antes de operar
+## Convertir los datos que recibimos
 
-Si necesitas calcular con lo que ha escrito el usuario, convierte el texto con `int()` o `float()` antes de usarlo:
+Imagina que queremos preguntar la edad y calcular cuántos años tendrá la persona el año que viene:
 
 ```python
-edad = int(input('Edad: '))
-print('El año que viene tendrás', edad + 1)
+edad = input('¿Cuántos años tienes? ')
+edad_siguiente = edad + 1
+print('El año que viene tendrás', edad_siguiente)
 ```
 
-```text
-Edad: 20
-El año que viene tendrás 21
-```
-
-Si omitiéramos la conversión, `edad + 1` intentaría sumar texto y número y se detendría con:
+Este programa produce un error. ¿Por qué? Porque `edad` contiene texto, y Python no puede sumar directamente una cadena y un número:
 
 ```text
 TypeError: can only concatenate str (not "int") to str
 ```
 
-La conversión se hace justo al recibir el dato, no después de varios cálculos. Así el resto del programa trabaja con el tipo que espera.
+Tenemos que convertir la respuesta con `int()`:
 
 ```python
-importe = float(input('Importe: '))
-print('Doble:', importe * 2)
+edad = int(input('¿Cuántos años tienes? '))
+edad_siguiente = edad + 1
+print('El año que viene tendrás', edad_siguiente)
 ```
+
+Si la persona escribe `20`, el resultado será:
 
 ```text
-Importe: 12.5
-Doble: 25.0
+¿Cuántos años tienes? 20
+El año que viene tendrás 21
 ```
 
-> **Consejo:** usa `int()` para conteos y `float()` para importes o magnitudes. Recuerda que el separador decimal es el punto: `12.5`, no `12,5`.
+Podemos leer la expresión desde dentro hacia fuera:
 
-## `print()`: separadores y finales
+1. `input()` recoge lo que se escribe y devuelve un texto.
+2. `int()` intenta convertir ese texto en un entero.
+3. El resultado se guarda en `edad`.
 
-Ya sabes que `print()` admite varios argumentos y los separa con un espacio. Ese espacio se puede cambiar con el argumento `sep`:
+Para números con decimales utilizamos `float()`:
 
 ```python
-print('a', 'b', 'c', sep='-')
+altura = float(input('¿Cuánto mides en metros? '))
+print('Tu altura es', altura, 'metros')
 ```
 
-Salida esperada:
+Una posible ejecución:
 
 ```text
-a-b-c
+¿Cuánto mides en metros? 1.75
+Tu altura es 1.75 metros
 ```
 
-Por defecto, `print()` termina con un salto de línea. El argumento `end` permite cambiar ese final:
+La conversión se hace justo al recibir el dato, no después de varios cálculos. Así el resto del programa trabaja con el tipo que espera. Usa `int()` para conteos y `float()` para importes o magnitudes; recuerda que el separador decimal es el punto: `12.5`, no `12,5`.
 
-```python
-print('Cargando', end='...')
-print('listo')
-```
-
-Salida esperada:
-
-```text
-Cargando...listo
-```
-
-La primera llamada no baja de línea y la segunda continúa justo donde terminó la anterior. En la lección de cadenas veremos cómo dar formato a los números dentro del texto.
-
-## Validación elemental
-
-`input()` acepta cualquier texto. Si pides una edad y te escriben `veinte`, la conversión falla:
+**Importante:** si se intenta convertir un texto que no representa un número válido, Python genera un `ValueError`. Por ejemplo, escribir «veinte» cuando el programa espera un entero no funciona con `int()`:
 
 ```python
 edad = int(input('Edad: '))
@@ -116,153 +192,201 @@ Edad: veinte
 ValueError: invalid literal for int() with base 10: 'veinte'
 ```
 
-El programa se detiene y Python muestra el valor que no pudo convertir. Saber leer ese mensaje es la primera forma de **validación elemental**: detectar que el dato no sirve y entender por qué.
+El programa se detiene y Python muestra el valor que no pudo convertir. Más adelante aprenderemos a gestionar estos errores para que los programas puedan responder de forma más amable.
 
-Todavía no podemos pedir otro valor automáticamente, porque eso exige una condición. En la siguiente unidad aprenderemos a comprobar la entrada y a repetir la pregunta cuando sea necesario. Por ahora, dos hábitos ayudan:
+## Presentar resultados con f-strings
 
-1. Convertir justo después de `input()` para que el fallo aparezca en el punto exacto.
-2. Escribir mensajes claros en `input()` que digan qué formato se espera: `Edad (número entero): `.
-
-## Ejemplo guiado
-
-**Problema:** saludar a una persona usando su nombre y su edad, y mostrar después un resumen en una sola línea.
-
-**Datos de entrada:** dos respuestas de la terminal.
-
-**Estrategia:** pedir el texto, convertir la edad, imprimir un saludo y construir una línea con `sep`.
+Cuando queremos mezclar texto y variables, una opción muy cómoda son las **f-strings**. Se escribe una `f` delante de las comillas y se colocan las variables entre llaves:
 
 ```python
-nombre = input('Nombre: ')
-edad = int(input('Edad (número entero): '))
+nombre = 'Alex'
+edad = 20
 
-print('Hola', nombre)
-print('Dentro de cinco años tendrás', edad + 5)
-print('Ficha:', nombre, '|', edad, sep=' ')
+print(f'Hola, {nombre}. Tienes {edad} años.')
 ```
 
-Diálogo de consola:
+Salida:
 
 ```text
-Nombre: Ana
-Edad (número entero): 20
-Hola Ana
-Dentro de cinco años tendrás 25
-Ficha: Ana | 20
+Hola, Alex. Tienes 20 años.
+```
+
+Las f-strings permiten insertar variables y expresiones:
+
+```python
+precio = 12
+unidades = 3
+
+print(f'Total: {precio * unidades} euros')
+```
+
+Salida:
+
+```text
+Total: 36 euros
+```
+
+Para empezar, recuerda esta estructura:
+
+```python
+print(f'Texto antes {variable} texto después')
+```
+
+Es especialmente útil para presentar resultados claros sin tener que unir cadenas con el operador `+`, y en la lección de cadenas aprenderemos además a controlar los decimales.
+
+## Ejemplo guiado: una ficha personal
+
+**Problema:** crear un programa que pregunte el nombre, la edad y la ciudad, y después muestre una pequeña ficha.
+
+**Datos de entrada:** nombre y ciudad como texto; edad como número entero.
+
+**Estrategia:** recoger cada dato con `input()`, convertir la edad con `int()` y presentar la ficha con una f-string.
+
+```python
+nombre = input('¿Cómo te llamas? ')
+edad = int(input('¿Cuántos años tienes? '))
+ciudad = input('¿En qué ciudad vives? ')
+
+print()
+print('----- MI FICHA -----')
+print(f'Nombre: {nombre}')
+print(f'Edad: {edad} años')
+print(f'Ciudad: {ciudad}')
+print(f'El año que viene tendrás {edad + 1} años.')
+```
+
+Una posible ejecución:
+
+```text
+¿Cómo te llamas? Alex
+¿Cuántos años tienes? 20
+¿En qué ciudad vives? Valencia
+
+----- MI FICHA -----
+Nombre: Alex
+Edad: 20 años
+Ciudad: Valencia
+El año que viene tendrás 21 años.
 ```
 
 **Lectura paso a paso:**
 
-- `nombre` guarda el texto devuelto por el primer `input()`.
-- `edad` guarda un `int` porque convertimos la respuesta antes de guardarla.
-- `edad + 5` es una operación aritmética válida.
-- El último `print()` usa cuatro argumentos. Con `sep=' '` queda un espacio entre la barra y los valores, igual que con el separador por defecto.
+- Las dos primeras llamadas a `input()` recogen nombre y edad.
+- `int()` convierte la edad para poder hacer cálculos.
+- La tercera llamada recoge la ciudad.
+- `print()` sin argumentos añade una línea en blanco.
+- Las f-strings insertan los valores y permiten calcular `edad + 1` dentro del mensaje.
 
-**Modificación propuesta:** cambia `sep=' '` por `sep='-'` y observa cómo queda la última línea. Predice el resultado antes de ejecutar.
+**Modificación propuesta:** añade una pregunta sobre la comida favorita y una línea nueva en la ficha para mostrar la respuesta.
 
 ## Laboratorio práctico
 
-**Objetivo:** combinar `input()`, conversión, `print()` y comprobación de tipos.
+**Objetivo:** practicar entrada, conversión y salida con un programa pequeño.
 
-**Archivo:** `entrada.py` en tu carpeta de proyecto.
+**Archivo:** `presentacion.py` dentro de tu carpeta de proyecto.
 
-**Pasos:**
-
-1. Crea el archivo con este contenido:
+1. Crea el archivo y escribe este código:
 
    ```python
-   nombre = input('Nombre: ')
-   ciudad = input('Ciudad: ')
+   nombre = input('Escribe tu nombre: ')
+   color = input('¿Cuál es tu color favorito? ')
+   edad = int(input('¿Cuántos años tienes? '))
 
-   print('Nombre:', nombre)
-   print('Ciudad:', ciudad)
-   print(nombre, ciudad, sep=' - ')
+   print()
+   print(f'Hola, {nombre}.')
+   print(f'Tu color favorito es el {color}.')
+   print(f'El año que viene tendrás {edad + 1} años.')
    ```
 
-2. Ejecútalo con tus propios datos y anota la salida.
-3. Añade `numero = input('Un número: ')` y `print(type(numero))`. Comprueba que muestra `<class 'str'>` aunque escribas `7`.
-4. Cambia la línea por `numero = int(input('Un número: '))` y vuelve a comprobar el tipo.
-5. Añade `print(numero * 2)` y ejecuta una vez con `7` y otra con `siete`.
-6. Lee el `ValueError` del segundo intento y corrige la entrada.
+2. Guarda y ejecuta el programa. Responde a las preguntas con tus propios datos.
+3. Añade `print(type(edad))` y comprueba que muestra `<class 'int'>`. Después prueba a responder `veinte` en la edad, observa el `ValueError` y vuelve a ejecutar con un número.
+4. Cambia la última línea para mostrar también tu edad dentro de cinco años.
+5. Sustituye una de las f-strings por una llamada a `print()` con varios argumentos separados por comas.
 
-**Resultado esperado:** con `7`, la multiplicación muestra `14`. Con `siete`, el programa se detiene con:
-
-```text
-ValueError: invalid literal for int() with base 10: 'siete'
-```
-
-**Cómo comprobarlo:** el tipo debe ser `<class 'str'>` en el paso 3 y `<class 'int'>` en el paso 4.
+**Cómo comprobarlo:** con una edad de 20, el programa debe mostrar 21 para el año que viene y 25 para dentro de cinco años; el tipo de `edad` debe ser `<class 'int'>`.
 
 **Errores previsibles y pistas:**
 
-- Si la salida tiene dos espacios alrededor del guion, revisa los literales `' - '` frente a `'-'`.
-- Si aparece `TypeError: can only concatenate str...`, te falta convertir antes de operar.
-- Si el programa espera sin mostrar nada, revisa que el mensaje de `input()` esté entre comillas y dentro de los paréntesis.
+- Si aparece `TypeError` al sumar la edad, revisa que has utilizado `int(input(...))`.
+- Si aparece `ValueError`, comprueba que has escrito un número entero en la pregunta de edad.
+- Si aparece literalmente `{nombre}` en pantalla, revisa que has puesto la letra `f` antes de las comillas.
+- Si las respuestas aparecen pegadas, revisa los argumentos de `print()` y sus parámetros `sep` y `end`.
 
 ## Errores frecuentes y depuración
 
-| Síntoma                                                       | Causa probable                           | Cómo localizarlo y corregirlo                |
-| ------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------- |
-| `TypeError: can only concatenate str (not "int") to str`      | Falta convertir la entrada a número      | Usa `int()` o `float()` al recibir el dato   |
-| `ValueError: invalid literal for int() with base 10: '3.5'`   | Se pidió un entero y llegó un decimal    | Usa `float()` o pide un entero en el mensaje |
-| El programa parece no responder                               | `input()` está esperando una respuesta   | Escribe un valor y pulsa `Enter`             |
-| `TypeError: print() got an unexpected keyword argument 'sep'` | El argumento se escribió con otro nombre | Escribe `sep=` con todas sus letras          |
-| No aparece el salto de línea entre dos `print()`              | La primera llamada terminó con `end`     | Quita `end` o añade `'\n'` como final        |
+| Síntoma                                                       | Causa probable                                    | Cómo corregirlo                              |
+| ------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------- |
+| No puedo sumar la respuesta de `input()` a un número          | `input()` devuelve texto                          | Convierte con `int()` o `float()`            |
+| `TypeError: can only concatenate str (not "int") to str`      | Falta convertir la entrada a número               | Usa `int()` o `float()` al recibir el dato   |
+| Aparece `ValueError`                                          | El texto no se puede convertir al tipo solicitado | Comprueba qué dato se ha escrito             |
+| `ValueError: invalid literal for int() with base 10: '3.5'`   | Se pidió un entero y llegó un decimal             | Usa `float()` o pide un entero en el mensaje |
+| Se muestra `{nombre}` literalmente                            | Falta la `f` de la f-string                       | Escribe `f'Hola, {nombre}'`                  |
+| `TypeError: print() got an unexpected keyword argument 'sep'` | El argumento se escribió con otro nombre          | Escribe `sep=` con todas sus letras          |
+| Los valores aparecen separados de una forma inesperada        | No se ha tenido en cuenta `sep` o `end`           | Revisa los argumentos de `print()`           |
+| No aparece el salto de línea entre dos `print()`              | La primera llamada terminó con `end`              | Quita `end` o añade `'\n'` como final        |
+| El programa espera y parece que no hace nada                  | Está esperando una respuesta en `input()`         | Escribe el dato y pulsa Intro                |
 
-Los diálogos de consola son una forma de prueba: escribe lo que el usuario pondría y compara la salida con la esperada. Cambia una entrada a propósito para ver cómo reacciona el programa.
+Cuando algo falle, revisa primero qué tipo de dato contiene cada variable. Puedes mostrarlo con `print(type(variable))`, una herramienta que ya conoces de la lección de tipos primitivos. Los diálogos de consola son una forma de prueba: escribe lo que el usuario pondría y compara la salida con la esperada. Cambia una entrada a propósito para ver cómo reacciona el programa.
 
 ## Buenas prácticas y criterio profesional
 
-- **Regla del lenguaje:** `input()` devuelve texto; `print()` separa argumentos con `sep` y termina con `end`.
-- **Convención aceptada:** convertir el dato al recibirlo y dar mensajes que indiquen el formato esperado.
-- **Preferencia de estilo:** frases cortas y concretas en `input()`, sin exigir datos innecesarios.
-- **Decisión de contexto:** un fallo de conversión al escribir es esperable; un programa junior debe al menos explicar al usuario qué ocurrió.
+- **Regla del lenguaje:** `input()` devuelve texto; `print()` separa argumentos con `sep` y termina con `end`; las f-strings insertan valores dentro de un texto.
+- **Convención aceptada:** convierte el dato justo al recibirlo con `int()` o `float()` y escribe mensajes de `input()` que indiquen qué formato se espera.
+- **Preferencia de estilo:** usa nombres descriptivos (`nombre`, `edad`, `temperatura`) y frases cortas y concretas; presenta los resultados con etiquetas claras y f-strings.
+- **Decisión de contexto:** un fallo de conversión al escribir es esperable; en esta unidad basta con reconocer el `ValueError` y leer el valor problemático. No confundas entrada (`input()`) y salida (`print()`).
 
 Pedir datos con claro propósito y comprobar su tipo es más útil que acumular opciones. Más adelante, las condiciones permitirán convertir la detección del error en una corrección automática.
 
 ## Ejercicios
 
-Intenta cada ejercicio antes de abrir su solución.
+Intenta resolver cada ejercicio antes de consultar la solución.
 
 ### Ejercicio 1. Nivel 1 — Comprensión
 
-Responde a tres preguntas:
+Sin ejecutar el código, indica qué muestra y qué tipo de dato tiene cada variable:
 
-1. `input()` con la respuesta `7`, ¿devuelve `7` o `'7'`?
-2. ¿Qué muestra `print('a', 'b', sep='+')`?
-3. ¿Por qué `print('Cargando', end='...')` no baja de línea?
+```python
+nombre = input('Nombre: ')
+edad = input('Edad: ')
 
-**Criterios de aceptación:** tres respuestas correctas y una mención al tipo `str` en la primera.
+print(type(nombre))
+print(type(edad))
+```
+
+**Criterios de aceptación:** identificar que ambas variables contienen cadenas de texto, incluso si se escribe una edad formada por números.
 
 <details>
 <summary>Ver la solución del ejercicio 1</summary>
 
 #### Resolución
 
-1. Devuelve `'7'`, texto. El tipo es `str` aunque la respuesta parezca un número.
-2. Muestra `a+b`.
-3. Porque `end='...'` sustituye el salto de línea por esos tres puntos.
+Las dos llamadas a `type()` muestran `<class 'str'>`:
+
+```text
+<class 'str'>
+<class 'str'>
+```
 
 #### Por qué funciona
 
-`input()` no interpreta lo que escribes: devuelve la línea como texto. `sep` controla el separador entre argumentos y `end` controla cómo termina la línea.
+`input()` devuelve siempre una cadena de texto. No realiza conversiones automáticas: escribir dígitos no convierte la respuesta en un entero.
 
 #### Conceptos utilizados
 
-- Entrada como texto.
-- Argumentos `sep` y `end` de `print()`.
+- Entrada de datos como texto.
+- Tipos primitivos y `type()`.
 
 #### Errores habituales
 
-- Creer que `input()` decide el tipo según lo escrito.
-- Confundir `sep` con el separador decimal.
+- Pensar que escribir dígitos convierte automáticamente la respuesta en un entero.
 
 </details>
 
 ### Ejercicio 2. Nivel 2 — Aplicación
 
-Crea `dobles.py`: pide un número decimal, conviértelo con `float()`, muestra el doble y muestra el tipo de la variable convertida.
+Crea un archivo llamado `suma.py` que pregunte dos números enteros, calcule su suma y muestre el resultado con un mensaje como «La suma es: 15».
 
-**Criterios de aceptación:** con `2.5`, la salida contiene `5.0` y `<class 'float'>`.
+**Criterios de aceptación:** si se introducen 7 y 8, el resultado debe ser 15, no el texto «78».
 
 <details>
 <summary>Ver la solución del ejercicio 2</summary>
@@ -270,98 +394,128 @@ Crea `dobles.py`: pide un número decimal, conviértelo con `float()`, muestra e
 #### Resolución
 
 ```python
-numero = float(input('Número decimal: '))
-doble = numero * 2
+numero1 = int(input('Primer número: '))
+numero2 = int(input('Segundo número: '))
 
-print('Doble:', doble)
-print('Tipo:', type(numero))
+suma = numero1 + numero2
+print(f'La suma es: {suma}')
 ```
 
 Diálogo de consola:
 
 ```text
-Número decimal: 2.5
-Doble: 5.0
-Tipo: <class 'float'>
+Primer número: 7
+Segundo número: 8
+La suma es: 15
 ```
 
 #### Por qué funciona
 
-La conversión a `float()` se hace antes de multiplicar. Como la entrada era texto, sin esa conversión la operación fallaría con `TypeError`.
+Cada respuesta se convierte a entero antes de realizar la suma. Sin `int()`, el operador `+` concatenaría los textos y mostraría `78`.
 
 #### Conceptos utilizados
 
-- `input()` y conversión con `float()`.
-- Comprobación con `type()`.
+- `input()`, `int()`, suma y f-strings.
 
 #### Errores habituales
 
-- Escribir `2,5` como entrada: Python espera `2.5`.
-- Convertir después de multiplicar.
+- Omitir `int()` y obtener `78` en lugar de `15`.
+- Convertir solo una de las dos respuestas.
 
 </details>
 
 ### Ejercicio 3. Nivel 3 — Transferencia
 
-Explica y corrige este programa:
+Crea un programa que pregunte el precio de un producto y cuántas unidades se quieren comprar. Calcula el coste total y muéstralo con una frase clara.
 
-```python
-edad = input('Edad: ')
-print('Dentro de diez años:', edad + 10)
-```
-
-**Criterios de aceptación:** se identifica el `TypeError`, se convierte la entrada y la salida con `30` muestra `40`.
+**Criterios de aceptación:** con un precio de 2.5 y 4 unidades, el total debe ser 10.0.
 
 <details>
 <summary>Ver la solución del ejercicio 3</summary>
 
 #### Resolución
 
-El error es:
-
-```text
-TypeError: can only concatenate str (not "int") to str
-```
-
-Corrección:
-
 ```python
-edad = int(input('Edad: '))
-print('Dentro de diez años:', edad + 10)
+precio = float(input('Precio por unidad: '))
+unidades = int(input('Número de unidades: '))
+
+total = precio * unidades
+print(f'El coste total es: {total} euros')
 ```
 
 Diálogo de consola:
 
 ```text
-Edad: 30
-Dentro de diez años: 40
+Precio por unidad: 2.5
+Número de unidades: 4
+El coste total es: 10.0 euros
 ```
 
 #### Por qué funciona
 
-`int()` convierte la respuesta en número antes de la suma. El `print()` admite la etiqueta y el resultado como argumentos separados, así que no hace falta concatenar.
+El precio puede tener decimales, por eso se convierte con `float()`; las unidades se convierten con `int()`. La multiplicación se hace entre números y la f-string presenta el resultado.
 
 #### Conceptos utilizados
 
-- Conversión de entrada.
-- Diferencia entre texto y número.
-- Argumentos de `print()`.
+- Entrada, conversión, multiplicación y salida.
 
 #### Errores habituales
 
-- Poner `int()` solo alrededor de `edad + 10`: llegarías tarde, la suma ya habría fallado.
-- Cambiar `+ 10` por `+ '10'`: concatenaría textos y daría `3010`.
+- Convertir el precio con `int()`, lo que impediría introducir importes con decimales.
+- Olvidar convertir alguna de las dos entradas y obtener un `TypeError` o un texto inesperado.
 
 </details>
 
-### Reto opcional
+### Reto opcional 1. Minutos a horas y minutos
+
+Crea un programa que pregunte una cantidad de minutos y muestre cuántas horas completas representa y cuántos minutos sobran. Utiliza `//` y `%` para hacer el cálculo.
+
+**Criterio de aceptación:** si se introducen 135 minutos, debe mostrar 2 horas y 15 minutos.
+
+<details>
+<summary>Ver una posible solución del reto opcional 1</summary>
+
+#### Resolución
+
+```python
+minutos_totales = int(input('Introduce los minutos: '))
+
+horas = minutos_totales // 60
+minutos = minutos_totales % 60
+
+print(f'{minutos_totales} minutos son {horas} horas y {minutos} minutos.')
+```
+
+Diálogo de consola:
+
+```text
+Introduce los minutos: 135
+135 minutos son 2 horas y 15 minutos.
+```
+
+#### Por qué funciona
+
+La división entera calcula las horas completas y el módulo obtiene los minutos restantes. La f-string inserta los tres valores en una frase legible.
+
+#### Conceptos utilizados
+
+- `input()`, `int()`, `//`, `%` y f-strings.
+
+#### Errores habituales
+
+- Usar `/` en lugar de `//` para las horas y obtener `2.25`.
+- Intercambiar `//` y `%`.
+
+</details>
+
+### Reto opcional 2. Dos palabras sin `sep`
 
 Pide dos palabras y muéstralas en una sola línea separadas por `|`, sin usar `sep`.
 
 **Criterio de aceptación:** con `casa` y `azul`, la salida es `casa | azul`.
 
 <details>
-<summary>Ver la solución del reto opcional</summary>
+<summary>Ver una posible solución del reto opcional 2</summary>
 
 #### Resolución
 
@@ -372,9 +526,11 @@ segunda = input('Segunda palabra: ')
 print(primera + ' | ' + segunda)
 ```
 
-Salida:
+Diálogo de consola:
 
 ```text
+Primera palabra: casa
+Segunda palabra: azul
 casa | azul
 ```
 
@@ -395,28 +551,7 @@ Ambas variables son texto, así que `+` concatena sin problema. Es una alternati
 
 </details>
 
-## Integración con el proyecto longitudinal
-
-Todavía no corresponde abrir el gestor de tareas: sus menús necesitan condicionales. Esta lección aporta la frontera de entrada del futuro programa: el título y la prioridad de una tarea llegarán por `input()` y se convertirán antes de guardarse.
-
-## Resumen
-
-Ideas clave:
-
-- `input()` espera una respuesta y siempre devuelve texto.
-- Convierte con `int()` o `float()` antes de calcular.
-- `sep` cambia el separador de `print()` y `end`, su final de línea.
-- Una conversión fallida produce un `ValueError` con el valor problemático.
-- Los mensajes de `input()` deben indicar el formato esperado.
-
-Comprueba que puedes:
-
-- Pedir dos datos y mostrarlos con etiquetas.
-- Convertir una entrada numérica y operar con ella.
-- Explicar la diferencia entre `7` y `'7'` en la terminal.
-- Leer un `ValueError` de conversión.
-
-## Mini-proyecto: calculadora de propinas
+### Reto de integración. Calculadora de propinas
 
 Crea `propinas.py`. Debe pedir el importe de la cuenta y el porcentaje de propina, convertir ambos a `float`, calcular la propina y el total, y mostrar un pequeño resumen en tres líneas usando etiquetas.
 
@@ -429,7 +564,7 @@ Crea `propinas.py`. Debe pedir el importe de la cuenta y el porcentaje de propin
 **Criterios de aceptación:** con `80` y `10`, la propina es `8.0` y el total `88.0`; la salida tiene tres líneas; el error de la última prueba se identifica como `ValueError`.
 
 <details>
-<summary>Ver una posible solución del mini-proyecto</summary>
+<summary>Ver una posible solución del reto de integración</summary>
 
 #### Resolución
 
@@ -480,13 +615,103 @@ Ambas entradas se convierten en cuanto llegan, así que `importe * porcentaje / 
 
 </details>
 
+## Integración con el proyecto longitudinal
+
+Todavía no corresponde abrir el gestor de tareas: sus menús necesitan condicionales. Esta lección aporta la frontera de entrada del futuro programa: el título y la prioridad de una tarea llegarán por `input()` y se convertirán antes de guardarse. También aprenderás a mostrar un resumen de las tareas registradas.
+
+Por ahora, practica recogiendo datos y mostrándolos. En próximas unidades aprenderemos a tomar decisiones según las respuestas y a repetir operaciones.
+
+## Resumen
+
+Ideas clave:
+
+- `print()` muestra información en pantalla.
+- `input()` solicita un dato y devuelve siempre un `str`.
+- Para operar con números introducidos por teclado, normalmente hay que convertirlos con `int()` o `float()`.
+- Las f-strings permiten insertar variables y expresiones dentro de un texto.
+- `sep` controla el separador entre argumentos de `print()` y `end` controla qué se añade al final.
+- Una conversión fallida produce un `ValueError` con el valor problemático.
+- Los mensajes de `input()` deben indicar el formato esperado.
+
+Comprueba que puedes:
+
+- Mostrar varios valores con `print()`.
+- Recoger una respuesta con `input()`.
+- Explicar por qué una respuesta numérica sigue siendo texto.
+- Convertir una entrada a entero o decimal.
+- Crear un mensaje con una f-string.
+- Leer un `ValueError` de conversión.
+
+## Mini-proyecto: calculadora de edad
+
+Crea `calculadora_edad.py`. El programa preguntará el nombre y el año de nacimiento, calculará una edad aproximada tomando como referencia el año 2026 y mostrará un pequeño resumen.
+
+1. Pregunta el nombre.
+2. Pregunta el año de nacimiento y conviértelo a entero.
+3. Calcula la edad aproximada restando el año de nacimiento a 2026.
+4. Muestra el resultado con una f-string.
+5. Prueba con distintos años.
+
+**Criterios de aceptación:** si se introduce el año 2000, el programa debe calcular 26 años como edad aproximada.
+
+> **Nota:** el cálculo es aproximado porque no tiene en cuenta si la persona ya ha cumplido años en la fecha actual.
+
+<details>
+<summary>Ver una posible solución del mini-proyecto</summary>
+
+#### Resolución
+
+```python
+nombre = input('¿Cómo te llamas? ')
+anio_nacimiento = int(input('¿En qué año naciste? '))
+
+edad_aproximada = 2026 - anio_nacimiento
+
+print()
+print('----- RESULTADO -----')
+print(f'Hola, {nombre}.')
+print(f'Tu edad aproximada es de {edad_aproximada} años.')
+```
+
+Diálogo de consola:
+
+```text
+¿Cómo te llamas? Ana
+¿En qué año naciste? 2000
+
+----- RESULTADO -----
+Hola, Ana.
+Tu edad aproximada es de 26 años.
+```
+
+#### Por qué funciona
+
+`input()` recoge el nombre como texto y el año como texto que después convertimos a entero con `int()`. La resta `2026 - anio_nacimiento` produce un número y las f-strings lo insertan en los mensajes. `print()` sin argumentos añade una línea en blanco antes del resultado.
+
+#### Conceptos utilizados
+
+- Entrada con `input()`.
+- Conversión a entero con `int()`.
+- Resta y salida con f-strings.
+- `print()` sin argumentos.
+
+#### Errores habituales
+
+- Olvidar `int()` y obtener un `TypeError` al restar texto y número.
+- Escribir un año con decimales y leer un `ValueError`.
+- Restar al revés (`anio_nacimiento - 2026`): daría una edad negativa.
+
+</details>
+
 ## Tu entrega o autoevaluación
 
-1. Ejecuta `propinas.py` con los datos de prueba y comprueba las tres líneas.
-2. Provoca un error de conversión y copia el mensaje.
-3. Compara tus respuestas con las soluciones ocultas.
+1. Ejecuta `presentacion.py` y comprueba que recoge y muestra tus datos.
+2. Completa los tres ejercicios y los retos opcionales.
+3. Ejecuta el mini-proyecto con varios años de nacimiento.
+4. Explica con tus palabras por qué `input()` devuelve texto y cuándo necesitas convertirlo.
+5. Compara tus respuestas con las soluciones ocultas.
 
-Criterios de revisión: conversión en el momento de recibir el dato, cálculo correcto, mensajes claros y comprensión del error de conversión.
+Criterios de revisión: conversión en el momento de recibir el dato, uso correcto de f-strings, mensajes claros y comprensión del error de conversión.
 
 **Estado:** lección «Entrada y salida», pendiente de autoevaluación. Siguiente lección: «Cadenas de texto».
 
@@ -494,3 +719,4 @@ Criterios de revisión: conversión en el momento de recibir el dato, cálculo c
 
 - [input() — Python Standard Library](https://docs.python.org/3/library/functions.html#input): referencia oficial de la función de entrada.
 - [print() — Python Standard Library](https://docs.python.org/3/library/functions.html#print): referencia oficial de `sep`, `end` y los demás argumentos.
+- [Formatted string literals (f-strings)](https://docs.python.org/3/reference/lexical_analysis.html#f-strings): sintaxis oficial de las cadenas formateadas.

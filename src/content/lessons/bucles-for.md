@@ -10,7 +10,7 @@ order: 15
 
 ## Recorrer un iterable
 
-Un **iterable** es un valor que puede entregar sus elementos de uno en uno. Las cadenas son iterables: entregan sus caracteres en orden. Cada entrega es una **iteración** y la variable que aparece en la cabecera del bucle recibe el elemento correspondiente.
+Un **bucle** es una estructura que repite un bloque de código varias veces. El bucle `for` está pensado para recorrer los elementos de un **iterable**: un valor que puede entregar sus elementos de uno en uno. Las cadenas son iterables: entregan sus caracteres en orden. Cada entrega es una **iteración** y la variable que aparece en la cabecera del bucle recibe el elemento correspondiente.
 
 La sintaxis es `for`, una variable, `in`, el iterable, dos puntos y un bloque indentado con cuatro espacios:
 
@@ -30,15 +30,17 @@ o
 n
 ```
 
-No hace falta contar los caracteres ni usar índices: el bucle se encarga de entregar cada uno. La variable `caracter` se llama **variable de recorrido** y existe dentro del bloque. En Python sigue existiendo después del bucle con el último valor asignado, pero conviene no apoyarse en ese detalle: si el iterable estuviera vacío, nunca se habría creado.
+En la cabecera, `for` abre el bucle, `caracter` es la **variable de recorrido**, `in` indica que vamos a recorrer el iterable que aparece a continuación —aquí `'Python'`— y los dos puntos abren el bloque indentado con cuatro espacios. La variable de recorrido recibe un valor nuevo en cada vuelta: primero `'P'`, después `'y'`, luego `'t'` y así sucesivamente.
 
-Este bucle difiere del `while` que acabas de estudiar. Con `while` tú controlas cuándo parar mediante una condición; con `for` el iterable marca de antemano cuántas entregas habrá. Por eso `for` es la elección natural cuando ya sabes qué elementos quieres recorrer.
+No hace falta contar los caracteres ni usar índices: el bucle se encarga de entregar cada uno. En Python la variable de recorrido sigue existiendo después del bucle con el último valor asignado, pero conviene no apoyarse en ese detalle: si el iterable estuviera vacío, nunca se habría creado.
+
+Este bucle difiere del `while` que acabas de estudiar. Con `while` tú controlas cuándo parar mediante una condición; con `for` el iterable marca de antemano cuántas entregas habrá. Usa `for` cuando quieras recorrer los elementos de algo o repetir una acción un número conocido de veces, y `while` cuando la repetición dependa de una condición y no sepas cuántas iteraciones harán falta. Recorrer las letras de una palabra es un caso natural para `for`; pedir palabras hasta que alguien escriba `fin` lo es para `while`.
 
 ## `range` para contar
 
 `range` es un iterable que produce números enteros en orden. No hace falta crear una colección de números: `range` genera la secuencia mientras el bucle la consume. Con un solo argumento, `range(fin)` empieza en `0`; con dos, `range(inicio, fin)` empieza en `inicio`; con tres, `range(inicio, fin, paso)` salta `paso` unidades. Por ejemplo, `range(5)` entrega `0, 1, 2, 3, 4` y `range(2, 9, 2)` entrega `2, 4, 6, 8`.
 
-El **fin siempre se excluye**: `range(1, 5)` entrega cuatro números, no cinco. El `paso` puede ser negativo para contar hacia atrás, como verás en el ejemplo guiado.
+El **fin siempre se excluye**: `range(1, 5)` entrega cuatro números, no cinco; si quieres contar del `1` al `5`, escribe `range(1, 6)`. El `paso` puede ser negativo para contar hacia atrás:
 
 ```python
 for numero in range(5):
@@ -71,6 +73,25 @@ Salida esperada:
 8
 ```
 
+Para contar hacia atrás se indica un paso negativo:
+
+```python
+for numero in range(5, 0, -2):
+    print(numero)
+```
+
+Salida esperada:
+
+```text
+5
+3
+1
+```
+
+El cero no aparece porque es el límite final y queda excluido, igual que el `5` en `range(1, 5)`.
+
+> **Consejo:** si dudas sobre un `range()`, anota primero los valores que debería generar y comprueba el inicio, el final excluido y el paso.
+
 Cuando lo único que necesitas es un número de orden, `range` es suficiente. Si además necesitas el elemento, la siguiente sección presenta una herramienta más clara que `range(len(cadena))`.
 
 ## `enumerate`: índice y valor
@@ -93,7 +114,22 @@ Salida esperada:
 5: n
 ```
 
-Los índices empiezan en `0`, igual que en la lección de cadenas; si prefieres numerar desde `1`, `enumerate('Ana', 1)` entrega pares que empiezan en `1: A`.
+Los índices empiezan en `0`, igual que en la lección de cadenas. Llevar un contador manual con `range(len(...))` es posible, pero `enumerate` suele ser más claro. Además, `enumerate` admite un segundo argumento con el número inicial:
+
+```python
+for numero, caracter in enumerate('Ana', 1):
+    print(f'{numero}: {caracter}')
+```
+
+Salida esperada:
+
+```text
+1: A
+2: n
+3: a
+```
+
+Ese segundo argumento es útil para mostrar listas numeradas a las personas, aunque las posiciones internas de Python comiencen en cero.
 
 La separación del par en dos variables es una comodidad de la sintaxis del `for`. Las tuplas —el tipo de dato que hay detrás de esos pares— se estudiarán en la unidad de colecciones; aquí basta con saber que `enumerate` entrega dos valores por iteración y que podemos escribir `for indice, valor in enumerate(...)`.
 
@@ -116,7 +152,7 @@ Salida esperada:
 
 En la primera iteración, `zip` toma `'A'` de la cadena y `1` del `range`; los dos nombres de la cabecera reciben esos valores. En la segunda toma `'n'` y `2`, y así sucesivamente.
 
-`zip` se detiene cuando **uno cualquiera** de los iterables se agota. Así, `zip('Ana', range(1, 3))` entrega solo dos pares, que se muestran como `1. A` y `2. n`: la tercera letra se queda fuera porque el `range` solo entrega `1` y `2`. Este comportamiento es una regla del lenguaje, no un error. Como las listas todavía no se han estudiado, usaremos cadenas y `range` como iterables de ejemplo; cuando lleguen las colecciones, `zip` permitirá emparejar tareas con estados.
+`zip` se detiene cuando **uno cualquiera** de los iterables se agota. Así, `zip('Ana', range(1, 3))` entrega solo dos pares, que se muestran como `1. A` y `2. n`: la tercera letra se queda fuera porque el `range` solo entrega `1` y `2`. Este comportamiento es una regla del lenguaje, no un error. Como las listas todavía no se han estudiado, usaremos cadenas y `range` como iterables de ejemplo; cuando lleguen las colecciones, `zip` permitirá emparejar nombres y puntuaciones, tareas y sus estados, o cualquier otra pareja de secuencias.
 
 ## `break` y `continue` en bucles `for`
 
@@ -210,7 +246,7 @@ Numeración desde 1:
        print(f'{numero} - {caracter}')
    ```
 
-2. Identifica qué bloque imprime seis líneas, cuál cuatro y cuál tres.
+2. Identifica qué bloque imprime seis líneas, cuál cuatro y cuál tres, y anota qué valores muestra el segundo bloque.
 3. Cambia el `range(1, 4)` del último bucle por `range(1, 3)` y observa qué ocurre con la última letra.
 
 **Resultado esperado:** el primer bucle imprime seis caracteres; el segundo, `2`, `4`, `6` y `8`; el tercero, `0: A`, `1: n` y `2: a`; el cuarto, `1 - A`, `2 - n` y `3 - a`. Tras el cambio del paso 3, el último bucle imprime solo `1 - A` y `2 - n`.
@@ -257,6 +293,9 @@ Cada iteración vuelve a asignar `numero` con el valor siguiente que entrega `ra
 - **Convención aceptada:** recorrer directamente una cadena cuando solo importan los caracteres; reservar `enumerate` para cuando hace falta el índice.
 - **Preferencia de estilo:** nombres que describan el elemento —`caracter`, `numero`, `letra`— en lugar de `i`, `x` o `n`.
 - **Decisión de contexto:** `range(1, 4)` es adecuado para numerar tres elementos conocidos; cuando exista una colección real de tareas, se recorrerá directamente y `enumerate` dará la numeración. Es mejor evitar `for indice in range(len(cadena))` cuando basta con recorrer la cadena.
+- **Consejo:** usa `zip()` para recorridos paralelos, comprobando antes que las longitudes sean las que esperas, porque se detiene al agotarse el iterable más corto.
+
+Un buen bucle deja claro qué elementos recorre y qué hace con cada uno. Si además necesitas la posición o relacionar dos secuencias, `enumerate()` y `zip()` hacen que el código sea más expresivo.
 
 ## Ejercicios
 
@@ -520,7 +559,7 @@ Crea `asientos.py`. Tienes tres filas identificadas con las letras `A`, `B` y `C
 1. Define `filas = 'ABC'` y `ocupadas = '241'`.
 2. Con `for numero in range(1, 4)`, imprime `Fila 1`, `Fila 2` y `Fila 3`.
 3. Con `enumerate(filas)`, imprime cada índice y su letra con el formato `0: A`.
-4. Con `zip(filas, ocupadas)`, convierte cada carácter de `ocupadas` con `int()`, acumula el total e imprime `Fila A: 2 asientos ocupados` y las dos líneas siguientes.
+4. Con `zip(filas, ocupadas)`, convierte cada carácter de `ocupadas` con `int()`, acumula el total e imprime `Fila A: ocupación 2` y las dos líneas siguientes.
 5. Cierra con `Total ocupadas: 7`.
 
 **Criterios de aceptación:** tres filas numeradas, tres índices, tres líneas de ocupación y el total `7` (la suma de `2`, `4` y `1`). La conversión con `int()` se hace dentro del bucle, sobre cada carácter entregado por `zip`.
@@ -544,7 +583,7 @@ total = 0
 for letra, texto in zip(filas, ocupadas):
     cantidad = int(texto)
     total += cantidad
-    print(f'Fila {letra}: {cantidad} asientos ocupados')
+    print(f'Fila {letra}: ocupación {cantidad}')
 print(f'Total ocupadas: {total}')
 ```
 
@@ -557,9 +596,9 @@ Fila 3
 0: A
 1: B
 2: C
-Fila A: 2 asientos ocupados
-Fila B: 4 asientos ocupados
-Fila C: 1 asientos ocupados
+Fila A: ocupación 2
+Fila B: ocupación 4
+Fila C: ocupación 1
 Total ocupadas: 7
 ```
 
@@ -576,7 +615,7 @@ El primer bucle usa `range` porque solo necesita contar hasta tres. El segundo u
 #### Errores habituales
 
 - Escribir `range(1, 3)` en el primer bucle: faltaría la fila 3.
-- Convertir `ocupadas` completa con `int()`: cada iterable entrega un carácter, no la cadena entera.
+- Convertir `ocupadas` entera una sola vez antes del bucle: `int(ocupadas)` da `241`, no la ocupación de cada fila; convierte el carácter que entrega `zip` en cada vuelta.
 - Invertir los nombres de `zip`: el primer nombre recibe siempre el elemento del primer iterable, que aquí es la letra.
 
 </details>

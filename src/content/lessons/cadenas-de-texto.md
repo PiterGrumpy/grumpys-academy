@@ -8,186 +8,502 @@ order: 11
 
 # Cadenas de texto
 
-## Comillas y escapes
+## 1. ¿Qué es una cadena de texto?
 
-Una **cadena** es una secuencia de caracteres entre comillas. Se pueden usar comillas simples o dobles; este curso usa simples por coherencia. Si el texto contiene una comilla simple, hay que «escaparla» con una barra invertida:
+En esta lección vamos a trabajar con uno de los tipos de datos que más vas a utilizar en Python: las **cadenas de texto** (`str`). Ya sabes guardar texto en variables, pedirlo con `input()` y mostrarlo con `print()`. Ahora aprenderás a inspeccionarlo, extraer partes, limpiarlo y transformarlo.
+
+Una **cadena** es una secuencia de caracteres: letras, números, espacios, signos de puntuación y otros símbolos. En Python su tipo es `str`.
+
+Puedes escribir una cadena con comillas simples o dobles. Lo importante es abrirla y cerrarla con el mismo tipo de comillas. En este curso utilizaremos normalmente comillas simples para mantener un estilo coherente.
+
+```python
+nombre = 'Ana'
+mensaje = '¡Hola, Ana!'
+```
+
+Las dos variables contienen cadenas. Las comillas delimitan el texto, pero no forman parte de su contenido.
+
+### Comillas dentro de una cadena
+
+Si el texto contiene comillas dobles, puedes delimitarlo con comillas simples, y al contrario:
+
+```python
+print('Dijo "hola"')
+print("Hoy es un buen día")
+```
+
+Si necesitas incluir dentro del texto el mismo tipo de comilla que lo delimita, puedes **escaparla** con una barra invertida:
 
 ```python
 print('O\'Reilly')
-print('Dijo "hola"')
 ```
 
-Salida esperada:
+Salida:
 
 ```text
 O'Reilly
-Dijo "hola"
 ```
 
-La barra invertida `\` introduce un **escape**: una combinación que representa un carácter especial. Los más habituales son `\n` —salto de línea—, `\t` —tabulador—, `\'` —comilla simple— y `\\` —barra invertida—.
+La barra invertida permite indicar que esa comilla forma parte del texto y no marca su final.
+
+### Secuencias de escape
+
+La barra invertida, escrita como `\\`, también introduce secuencias especiales. Algunas de las más habituales son:
+
+| Secuencia | Significado     |
+| --------- | --------------- |
+| `\n`      | Salto de línea  |
+| `\t`      | Tabulador       |
+| `\'`      | Comilla simple  |
+| `\\`      | Barra invertida |
+
+Por ejemplo:
 
 ```python
-print('Línea 1\nLínea 2')
+print('Primera línea\nSegunda línea')
+print('Nombre:\tAna')
 ```
 
-Salida esperada:
+Salida:
 
 ```text
-Línea 1
-Línea 2
+Primera línea
+Segunda línea
+Nombre: Ana
 ```
 
-El salto se produce al imprimir, no porque haya dos sentencias: es un solo texto con un carácter de control dentro.
+Fíjate en algo importante: el salto de línea no se produce porque hayamos escrito dos instrucciones `print()`. En el primer caso, es un único texto que contiene el carácter especial `\n`.
 
-## Concatenación y repetición
+## 2. Concatenar y repetir cadenas
 
-El operador `+` une cadenas y el operador `*` las repite:
+Puedes utilizar algunos operadores que ya conoces con las cadenas.
+
+### Concatenación con `+`
+
+El operador `+` une dos cadenas:
 
 ```python
-print('hola' + ' ' + 'mundo')
-print('a' * 3)
-print('-' * 5)
+saludo = 'Hola'
+nombre = 'Ana'
+
+mensaje = saludo + ', ' + nombre
+print(mensaje)
 ```
 
-Salida esperada:
+Salida:
 
 ```text
-hola mundo
-aaa
------
+Hola, Ana
 ```
 
-Con `+`, ambos operandos deben ser texto: `'Total:' + 25` falla con un `TypeError`, como vimos en la lección de tipos. Con `*`, un lado es la cadena y el otro un número entero que indica cuántas veces repetirla.
+Los operandos deben ser cadenas. Esta operación produce un error:
 
-## Índices, longitud y slicing
+```python
+total = 'Total: ' + 25
+```
 
-Cada carácter de una cadena tiene una posición llamada **índice**. Los índices empiezan en `0` y también se pueden contar desde el final con números negativos:
+Python muestra un `TypeError` porque no puede concatenar directamente un texto y un número:
+
+```text
+TypeError: can only concatenate str (not "int") to str
+```
+
+Puedes convertir el número con `str()`, aunque para construir mensajes suele ser más cómodo utilizar una f-string:
+
+```python
+total = 25
+print('Total: ' + str(total))
+print(f'Total: {total}')
+```
+
+Salida:
+
+```text
+Total: 25
+Total: 25
+```
+
+### Repetición con `*`
+
+El operador `*` repite una cadena un número entero de veces:
+
+```python
+print('ja' * 3)
+print('-' * 8)
+```
+
+Salida:
+
+```text
+jajaja
+--------
+```
+
+En esta operación, un operando es la cadena y el otro es un número entero que indica cuántas repeticiones quieres.
+
+## 3. Índices: acceder a caracteres
+
+Cada carácter de una cadena ocupa una posición llamada **índice**. En Python, los índices empiezan en cero, no en uno.
+
+Observa esta palabra:
 
 ```python
 palabra = 'Python'
 
 print(palabra[0])
-print(palabra[-1])
-print(len(palabra))
+print(palabra[1])
+print(palabra[5])
 ```
 
-Salida esperada:
+Salida:
 
 ```text
 P
+y
 n
+```
+
+Puedes imaginar la cadena como una fila de posiciones:
+
+| Carácter | P   | y   | t   | h   | o   | n   |
+| -------- | --- | --- | --- | --- | --- | --- |
+| Índice   | 0   | 1   | 2   | 3   | 4   | 5   |
+
+Por eso, el último índice positivo siempre es la longitud menos uno: `len(palabra) - 1`.
+
+### Índices negativos
+
+También puedes contar desde el final de la cadena utilizando índices negativos:
+
+| Índice   | -6  | -5  | -4  | -3  | -2  | -1  |
+| -------- | --- | --- | --- | --- | --- | --- |
+| Carácter | P   | y   | t   | h   | o   | n   |
+
+```python
+palabra = 'Python'
+
+print(palabra[-1])
+print(palabra[-2])
+```
+
+Salida:
+
+```text
+n
+o
+```
+
+El índice `-1` representa el último carácter, `-2` el penúltimo y así sucesivamente.
+
+### La función `len()`
+
+La función `len()` devuelve la longitud de una cadena, es decir, cuántos caracteres contiene:
+
+```python
+palabra = 'Python'
+print(len(palabra))
+```
+
+Salida:
+
+```text
 6
 ```
 
-`len()` devuelve la **longitud**, es decir, cuántos caracteres tiene la cadena. El último índice positivo es siempre `len(palabra) - 1`: en `Python`, el `n` está en la posición `5`.
+Recuerda: si una cadena tiene seis caracteres, sus índices positivos van de `0` a `5`.
 
-Un **slice** extrae un trozo con la forma `[inicio:fin]`. El carácter de `inicio` se incluye y el de `fin` se excluye:
+## 4. Slicing: extraer una parte de una cadena
+
+A veces no necesitas toda la cadena, sino solamente un fragmento. Para eso utilizamos el _slicing_ (también llamado rebanado).
+
+Su forma básica es:
+
+```python
+cadena[inicio:fin]
+```
+
+- `inicio` indica dónde empieza el fragmento y **sí se incluye**.
+- `fin` indica dónde termina y **no se incluye**.
+
+Ejemplo:
 
 ```python
 palabra = 'Python'
 
 print(palabra[0:2])
 print(palabra[2:5])
-print(palabra[:3])
-print(palabra[3:])
 ```
 
-Salida esperada:
+Salida:
 
 ```text
 Py
 tho
-Pyt
-hon
 ```
 
-Si te pasas del último índice, Python se detiene:
+El segundo ejemplo empieza en el índice 2 y llega hasta justo antes del índice 5.
+
+### Omitir el inicio o el final
+
+Puedes dejar vacío uno de los extremos:
+
+```python
+palabra = 'Python'
+
+print(palabra[:3])
+print(palabra[3:])
+print(palabra[:])
+```
+
+Salida:
+
+```text
+Pyt
+hon
+Python
+```
+
+- `[:3]` toma desde el principio hasta antes del índice 3.
+- `[3:]` toma desde el índice 3 hasta el final.
+- `[:]` obtiene una copia completa de la cadena.
+
+**Consejo:** si quieres quedarte con las tres primeras letras, escribe `[:3]`. No necesitas contar hasta el último carácter.
+
+Si intentas acceder a un índice que no existe, por ejemplo `palabra[10]`, obtendrás un `IndexError`:
 
 ```text
 IndexError: string index out of range
 ```
 
-> **Consejo:** para quedarte con las tres primeras letras, escribe `[:3]`. Es más corto y no depende de contar hasta el final.
+En cambio, un slice cuyo límite sobrepasa la longitud se ajusta al final de la cadena:
 
-## Inmutabilidad
+```python
+palabra = 'Python'
+print(palabra[0:20])
+```
 
-Las cadenas son **inmutables**: una vez creadas, no se pueden cambiar sus caracteres. No puedes asignar directamente a una posición:
+Salida:
+
+```text
+Python
+```
+
+## 5. Las cadenas son inmutables
+
+Esta es una de las ideas más importantes de la lección: las cadenas son **inmutables**. Significa que, una vez creada una cadena, no puedes cambiar directamente uno de sus caracteres.
+
+Este código no funciona:
 
 ```python
 palabra = 'hola'
 palabra[0] = 'H'
 ```
 
-Salida esperada —el programa se detiene—:
+Python muestra un error parecido a este:
 
 ```text
 TypeError: 'str' object does not support item assignment
 ```
 
-Para «cambiar» una cadena hay que crear otra. Los métodos y las operaciones que veremos a continuación devuelven cadenas nuevas; la original sigue igual.
+No puedes asignar un nuevo valor a una posición de una cadena.
+
+Entonces, ¿cómo podemos cambiar una letra? Creando una cadena nueva a partir de la anterior:
 
 ```python
 palabra = 'hola'
 nueva = 'H' + palabra[1:]
+
 print(palabra)
 print(nueva)
 ```
 
-Salida esperada:
+Salida:
 
 ```text
 hola
 Hola
 ```
 
-## Métodos frecuentes
+La variable `palabra` conserva el texto original. La expresión `'H' + palabra[1:]` construye otra cadena y la guarda en `nueva`.
 
-Un **método** es una función que se llama sobre un valor usando un punto. Los métodos de cadena más usados son:
+Quédate con esta idea: **no modificamos la cadena original; creamos otra cadena con el resultado que necesitamos**. Los métodos que veremos a continuación funcionan de esa misma manera.
 
-| Método          | Qué hace                                 | Ejemplo                            | Resultado         |
-| --------------- | ---------------------------------------- | ---------------------------------- | ----------------- |
-| `lower()`       | convierte a minúsculas                   | `'Ana'.lower()`                    | `'ana'`           |
-| `upper()`       | convierte a mayúsculas                   | `'Ana'.upper()`                    | `'ANA'`           |
-| `strip()`       | quita espacios del principio y del final | `'  hola  '.strip()`               | `'hola'`          |
-| `replace(a, b)` | sustituye cada `a` por `b`               | `'hola lau'.replace('lau', 'Lua')` | `'hola Lua'`      |
-| `split(sep)`    | divide por el separador                  | `'Ana,Luis'.split(',')`            | `['Ana', 'Luis']` |
-| `join(partes)`  | une partes con el texto como separador   | `' y '.join(partes)`               | `'Ana y Luis'`    |
+## 6. Métodos frecuentes de las cadenas
+
+Un **método** es una operación asociada a un valor. Se utiliza escribiendo un punto después del valor o de la variable, seguido del nombre del método y sus paréntesis.
+
+Por ejemplo, `texto.lower()` aplica el método `lower()` a la cadena almacenada en `texto`.
+
+Estos son algunos de los métodos más útiles:
+
+| Método          | Qué hace                                   | Ejemplo                    | Resultado         |
+| --------------- | ------------------------------------------ | -------------------------- | ----------------- |
+| `lower()`       | Convierte a minúsculas                     | `'Ana'.lower()`            | `'ana'`           |
+| `upper()`       | Convierte a mayúsculas                     | `'Ana'.upper()`            | `'ANA'`           |
+| `strip()`       | Quita espacios de los extremos             | `' hola '.strip()`         | `'hola'`          |
+| `replace(a, b)` | Sustituye apariciones de `a` por `b`       | `'hola'.replace('h', 'H')` | `'Hola'`          |
+| `split(sep)`    | Divide la cadena usando un separador       | `'Ana,Luis'.split(',')`    | `['Ana', 'Luis']` |
+| `join(partes)`  | Une textos usando la cadena como separador | `' y '.join(partes)`       | `'Ana y Luis'`    |
+
+### Cambiar mayúsculas y minúsculas
 
 ```python
-partes = 'Ana,Luis'.split(',')
+nombre = 'AnA García'
 
-print(partes)
-print(' y '.join(partes))
+print(nombre.lower())
+print(nombre.upper())
 ```
 
-Salida esperada:
+Salida:
 
 ```text
-['Ana', 'Luis']
-Ana y Luis
+ana garcía
+ANA GARCÍA
 ```
 
-`split()` devuelve una **lista**: una colección ordenada de valores. Las listas se estudiarán en una unidad posterior; aquí solo nos interesa que `join()` puede tomar ese resultado y volver a unirlo. Fíjate en que el separador se escribe antes del punto: `' y '.join(partes)`, no `partes.join(' y ')`.
+### Eliminar espacios de los extremos con `strip()`
 
-Ninguno de estos métodos modifica la cadena original. `titulo.strip()` devuelve una cadena limpia; si no guardas el resultado, `titulo` sigue con sus espacios:
+Cuando recibes texto de una persona, es habitual que incluya espacios al principio o al final sin querer:
+
+```python
+titulo = '   Mi primera práctica   '
+limpio = titulo.strip()
+
+print(limpio)
+```
+
+Salida:
+
+```text
+Mi primera práctica
+```
+
+`strip()` elimina los espacios de los extremos, pero no los espacios que separan las palabras.
+
+### Sustituir texto con `replace()`
+
+`replace(a, b)` devuelve una cadena en la que las apariciones de `a` se sustituyen por `b`:
+
+```python
+frase = 'Me gusta estudiar Java'
+nueva_frase = frase.replace('Java', 'Python')
+
+print(nueva_frase)
+```
+
+Salida:
+
+```text
+Me gusta estudiar Python
+```
+
+La cadena original sigue siendo la misma.
+
+### Dividir texto con `split()`
+
+El método `split()` divide una cadena y devuelve una **lista** con sus partes. Las listas son una colección ordenada de valores que estudiaremos en una unidad posterior.
+
+```python
+datos = 'Ana,Luis,Marta'
+partes = datos.split(',')
+
+print(partes)
+```
+
+Salida:
+
+```text
+['Ana', 'Luis', 'Marta']
+```
+
+Hemos indicado la coma como separador. Si utilizas `split()` sin argumento, Python divide el texto por los espacios en blanco:
+
+```python
+frase = 'Python es muy útil'
+partes = frase.split()
+
+print(partes)
+```
+
+Salida:
+
+```text
+['Python', 'es', 'muy', 'útil']
+```
+
+### Unir partes con `join()`
+
+El método `join()` hace el recorrido contrario: une varios textos utilizando como separador la cadena sobre la que se llama.
+
+```python
+partes = ['Ana', 'Luis', 'Marta']
+
+resultado = ' y '.join(partes)
+print(resultado)
+```
+
+Salida:
+
+```text
+Ana y Luis y Marta
+```
+
+Fíjate en la posición del separador: se escribe antes del punto. Es `' y '.join(partes)`, no `partes.join(' y ')`.
+
+También podemos combinar `split()` y `join()`:
+
+```python
+datos = 'Ana,Luis,Marta'
+partes = datos.split(',')
+
+print(' / '.join(partes))
+```
+
+Salida:
+
+```text
+Ana / Luis / Marta
+```
+
+### ¡Importante! Los métodos no cambian la cadena original
+
+Este ejemplo puede resultar sorprendente:
 
 ```python
 titulo = '  hola  '
 titulo.strip()
+
 print(titulo)
 ```
 
-Salida esperada:
+La salida conserva los espacios:
 
 ```text
   hola
 ```
 
-La solución es asignar: `titulo = titulo.strip()`.
+¿Por qué? Porque `strip()` devuelve una cadena nueva, pero no la hemos guardado. Para conservar el resultado, debes asignarlo:
 
-## f-strings y formato de números
+```python
+titulo = '  hola  '
+titulo = titulo.strip()
 
-Una **f-string** es una cadena precedida de `f` que permite insertar valores entre llaves:
+print(titulo)
+```
+
+Salida:
+
+```text
+hola
+```
+
+Esta regla se aplica también a `lower()`, `upper()`, `replace()` y los demás métodos que producen una cadena nueva.
+
+## 7. f-strings y formato de números
+
+Ya utilizaste f-strings en la lección de entrada y salida. Ahora vamos a profundizar un poco más.
+
+Una **f-string** es una cadena precedida por la letra `f`. Permite insertar variables y expresiones entre llaves:
 
 ```python
 nombre = 'Ana'
@@ -196,34 +512,79 @@ cantidad = 3
 print(f'{nombre} tiene {cantidad} tareas')
 ```
 
-Salida esperada:
+Salida:
 
 ```text
 Ana tiene 3 tareas
 ```
 
-Dentro de las llaves puedes escribir una expresión sencilla, como `cantidad + 1`. Para dar formato a un número, se añade `:` y una especificación. La más útil al empezar es `.2f`, que muestra dos decimales:
+Dentro de las llaves también puedes incluir expresiones sencillas:
+
+```python
+cantidad = 3
+print(f'Mañana tendrá {cantidad + 1} tareas')
+```
+
+Salida:
+
+```text
+Mañana tendrá 4 tareas
+```
+
+### Controlar los decimales
+
+Cuando muestras números decimales, quizá quieras decidir cuántas cifras aparecen después del punto. Para eso puedes utilizar una especificación de formato dentro de la f-string.
+
+La forma `:.2f` indica que el número se mostrará con dos decimales:
 
 ```python
 total = 12.5
 print(f'Total: {total:.2f}')
 ```
 
-Salida esperada:
+Salida:
 
 ```text
 Total: 12.50
 ```
 
-Esto resuelve una molestia de la lección anterior: con `print('Total:', 12.5)` no puedes controlar los decimales, y con concatenación haría falta convertir. La f-string convierte y formatea en un paso.
+Con `:.1f` se muestra un decimal:
 
-## Ejemplo guiado
+```python
+nota = 8.567
+print(f'Nota: {nota:.1f}')
+```
 
-**Problema:** limpiar y presentar el título de una lección con un formato constante.
+Salida:
 
-**Datos de entrada:** el texto `'  introduccion a PYTHON  '`.
+```text
+Nota: 8.6
+```
 
-**Estrategia:** quitar espacios, poner el texto en minúsculas, cambiar la palabra `python` y usar una f-string para el resultado.
+Python redondea el valor mostrado según el formato. El formato no convierte la variable original en texto de forma permanente ni cambia el valor almacenado: controla cómo se presenta.
+
+Esto resuelve una molestia de la lección anterior: con `print('Total:', 12.5)` no puedes controlar los decimales, y con concatenación haría falta convertir. La f-string convierte y formatea en un paso. En este curso las utilizaremos como forma habitual de construir mensajes.
+
+## 8. Ejemplo guiado: limpiar el título de una lección
+
+Vamos a aplicar varios conceptos a un problema realista.
+
+**Problema:** tenemos un título con espacios sobrantes y mayúsculas inconsistentes. Queremos limpiarlo y mostrar una vista previa.
+
+**Dato inicial:**
+
+```python
+titulo = '  introduccion a PYTHON  '
+```
+
+**Estrategia:**
+
+1. Eliminar los espacios de los extremos.
+2. Convertir el texto a minúsculas.
+3. Sustituir la palabra `python` por `Python`.
+4. Mostrar el texto limpio, su longitud y sus diez primeros caracteres.
+
+**Solución:**
 
 ```python
 titulo = '  introduccion a PYTHON  '
@@ -244,80 +605,146 @@ Longitud: 21
 Vista previa: introducci...
 ```
 
-**Lectura paso a paso:**
+**Vamos a leer el código paso a paso:**
 
-- `strip()` elimina los espacios de los extremos; `lower()` deja todo en minúsculas; `replace()` cambia `python` por `Python`.
-- Los métodos se encadenan porque cada uno devuelve una cadena nueva sobre la que se aplica el siguiente.
-- `repr(titulo)` muestra el texto entre comillas, de modo que se ven los espacios iniciales y finales.
-- `limpio[:10]` toma los diez primeros caracteres: `introducci`.
+- `strip()` elimina los espacios del principio y del final.
+- `lower()` convierte el contenido a minúsculas.
+- `replace('python', 'Python')` cambia la palabra después de haberla normalizado.
+- Los métodos se pueden encadenar porque cada uno devuelve una cadena nueva.
+- `repr(titulo)` muestra una representación del texto en la que se aprecian las comillas y los espacios sobrantes.
+- `len(limpio)` cuenta los caracteres del título limpio.
+- `limpio[:10]` extrae los diez primeros caracteres.
 
-**Modificación propuesta:** cambia `.lower()` por `.upper()` y observa cómo afecta a `replace('python', 'Python')`. Predice el resultado antes de ejecutar.
+**Prueba a modificarlo:** cambia `.lower()` por `.upper()`. Antes de ejecutar, intenta predecir qué ocurrirá con `replace('python', 'Python')`. ¿Encontrará la palabra que intenta sustituir?
 
-## Laboratorio práctico
+## 9. Laboratorio práctico: explorar una cadena
 
-**Objetivo:** recorrer una cadena, aplicar métodos y comprobar la inmutabilidad.
+**Objetivo:** practicar índices, slices, métodos y la inmutabilidad.
 
-**Archivo:** `cadenas.py` en tu carpeta de proyecto.
+**Archivo:** crea un archivo llamado `cadenas.py` en tu carpeta de proyecto.
 
-**Pasos:**
+### Paso 1. Crear y limpiar una frase
 
-1. Crea el archivo con este contenido:
+Escribe:
 
-   ```python
-   frase = '  Python es claro  '
-   limpia = frase.strip()
+```python
+frase = '  Python es claro  '
+limpia = frase.strip()
 
-   print(frase)
-   print(limpia)
-   print(len(limpia))
-   print(limpia[0], limpia[-1])
-   print(limpia[0:6])
-   ```
+print(frase)
+print(limpia)
+print(len(limpia))
+```
 
-2. Guarda y ejecuta. Comprueba que `frase` conserva sus espacios y `limpia` no.
-3. Añade `print(limpia.lower(), limpia.upper())`.
-4. Añade `partes = limpia.split()` —sin argumento, divide por espacios— y `print(partes)`. Después escribe `print(' | '.join(partes))`.
-5. Añade `nota = 8.5` y `print(f'Nota: {nota:.1f}')`.
-6. Intenta `limpia[0] = 'p'`, guarda y ejecuta para ver el `TypeError`. Corrige la línea creando otra cadena.
+Guarda el archivo y ejecútalo. Comprueba que `frase` conserva los espacios y que `limpia` ya no los tiene.
 
-**Resultado esperado:** la longitud de `limpia` es `15`; el primer carácter es `P` y el último `o`; el slice da `Python`; la nota se muestra como `8.5`.
+### Paso 2. Consultar caracteres y extraer un fragmento
 
-**Cómo comprobarlo:** la salida del paso 4 debe ser `Python | es | claro`.
+Añade:
 
-**Errores previsibles y pistas:**
+```python
+print(limpia[0], limpia[-1])
+print(limpia[0:6])
+```
 
-- Si `frase` aparece sin espacios, has reasignado `frase` en lugar de crear `limpia`.
-- Si `split()` devuelve una sola parte, comprueba que haya espacios entre las palabras.
-- Si el error de inmutabilidad señala otra línea, revisa si hay más asignaciones a índices.
+Deberías obtener la primera y la última letra, y después la palabra `Python`.
 
-## Errores frecuentes y depuración
+### Paso 3. Probar métodos
 
-| Síntoma                                                    | Causa probable                            | Cómo localizarlo y corregirlo                          |
-| ---------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------ |
-| `TypeError: 'str' object does not support item assignment` | Se intentó cambiar un carácter por índice | Crea una cadena nueva con concatenación o `replace()`  |
-| `IndexError: string index out of range`                    | El índice supera la longitud              | Revisa `len()` y usa índices desde `0` hasta `len - 1` |
-| `TypeError: can only concatenate str (not "int") to str`   | Se concatenó texto con número             | Convierte con `str()` o usa una f-string               |
-| El `strip()` no parece funcionar                           | No se guardó el resultado                 | Escribe `texto = texto.strip()`                        |
-| La f-string muestra llaves en la salida                    | Falta la `f` delante de las comillas      | Escribe `f'...'`                                       |
+Añade:
 
-Los métodos no «arreglan» la cadena original: devuelven una nueva. Si una operación no tiene efecto visible, comprueba si guardaste su resultado.
+```python
+print(limpia.lower(), limpia.upper())
+```
 
-## Buenas prácticas y criterio profesional
+Observa cómo cambia la presentación del texto.
 
-- **Regla del lenguaje:** las cadenas son inmutables; los índices empiezan en cero y `split()` devuelve una lista.
-- **Convención aceptada:** `strip()` al recibir texto externo y `f'...'` para componer mensajes.
-- **Preferencia de estilo:** encadenar pocos métodos; si la cadena se vuelve larga, guardar pasos intermedios.
-- **Decisión de contexto:** `.2f` es adecuado para importes; para conteos, deja el entero sin formato.
+### Paso 4. Dividir y volver a unir
+
+Añade:
+
+```python
+partes = limpia.split()
+print(partes)
+print(' | '.join(partes))
+```
+
+La última línea debe mostrar:
+
+```text
+Python | es | claro
+```
+
+### Paso 5. Formatear un número
+
+Añade:
+
+```python
+nota = 8.5
+print(f'Nota: {nota:.1f}')
+```
+
+### Paso 6. Comprobar la inmutabilidad
+
+Prueba a añadir esta línea:
+
+```python
+limpia[0] = 'p'
+```
+
+Guarda y ejecuta. Verás el `TypeError` que indica que no puedes asignar un carácter de una cadena.
+
+Después elimina o comenta esa línea y crea una cadena nueva:
+
+```python
+modificada = 'p' + limpia[1:]
+print(modificada)
+```
+
+**Resultado esperado del laboratorio:**
+
+- La longitud de `limpia` es `15`.
+- El primer carácter es `P` y el último es `o`.
+- El slice `limpia[0:6]` muestra `Python`.
+- La unión de las palabras muestra `Python | es | claro`.
+- La nota aparece como `8.5`.
+
+**Si algo no coincide, revisa estas pistas:**
+
+- Si `frase` aparece sin espacios, quizá hayas reasignado `frase` en lugar de guardar el resultado en `limpia`.
+- Si `split()` devuelve una sola parte, comprueba que la frase contiene espacios entre las palabras.
+- Si el error de inmutabilidad señala otra línea, revisa si has intentado asignar un valor a otro índice de una cadena.
+
+## 10. Errores frecuentes y depuración
+
+| Síntoma                                                    | Causa probable                                                                          | Cómo corregirlo                                                      |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `TypeError: 'str' object does not support item assignment` | Se intentó cambiar un carácter mediante su índice.                                      | Crea una cadena nueva con concatenación, slicing o `replace()`.      |
+| `IndexError: string index out of range`                    | Se intentó acceder a una posición que no existe.                                        | Comprueba `len()` y recuerda que los índices empiezan en cero.       |
+| `TypeError: can only concatenate str (not "int") to str`   | Se concatenó texto con un número.                                                       | Convierte con `str()` o utiliza una f-string.                        |
+| `strip()` parece no hacer nada.                            | No se guardó la cadena que devuelve el método.                                          | Asigna el resultado: `texto = texto.strip()`.                        |
+| La f-string muestra las llaves literalmente.               | Falta la letra `f` delante de las comillas.                                             | Escribe `f'Hola, {nombre}'`.                                         |
+| `join()` produce un error.                                 | Se llamó sobre la lista en vez de sobre el separador, o hay elementos que no son texto. | Usa `' - '.join(partes)` y asegúrate de que las partes sean cadenas. |
+
+Cuando un método parece no tener efecto, hazte esta pregunta: **¿he guardado el resultado que devuelve?** Recuerda que las cadenas originales no se modifican.
+
+## 11. Buenas prácticas y criterio profesional
+
+- **Regla del lenguaje:** las cadenas son inmutables; los índices empiezan en cero; `split()` devuelve una lista y los métodos producen cadenas nuevas.
+- **Convención aceptada:** limpia el texto que recibes con `strip()` y usa `f'...'` para construir mensajes.
+- **Preferencia de estilo:** no encadenes demasiadas operaciones si dificulta la lectura; si la cadena de métodos se vuelve larga, guarda resultados intermedios en variables con nombres claros.
+- **Decisión de contexto:** elige el formato adecuado (`:.2f` para importes y `:.1f` para notas; para cantidades enteras normalmente no necesitas decimales) y comprueba que una cadena no esté vacía antes de acceder a `texto[0]`.
+- **Recuerda la inmutabilidad:** si un método parece no hacer nada, pregúntate si guardaste el resultado.
 
 Un único estilo de composición de mensajes —en este curso, las f-strings— evita mezclar concatenaciones, comas y formatos distintos en el mismo archivo.
 
-## Ejercicios
+## 12. Ejercicios
 
-Intenta cada ejercicio antes de abrir su solución.
+Intenta resolver cada ejercicio antes de desplegar la solución. Si te atascas, vuelve a la sección correspondiente y prueba los ejemplos en tu editor.
 
 ### Ejercicio 1. Nivel 1 — Comprensión
 
-Predice la salida de cada expresión sobre `palabra = 'Python'`:
+Con `palabra = 'Python'`, predice el resultado de estas expresiones:
 
 1. `palabra[1]`
 2. `palabra[-2]`
@@ -331,16 +758,14 @@ Predice la salida de cada expresión sobre `palabra = 'Python'`:
 
 #### Resolución
 
-1. `'y'`.
-2. `'o'`.
-3. `'Pyth'`.
-4. `6`.
-
-Los índices negativos cuentan desde el final: `[-1]` es la última letra y `[-2]`, la penúltima.
+1. `palabra[1]` → `'y'`.
+2. `palabra[-2]` → `'o'`.
+3. `palabra[:4]` → `'Pyth'`.
+4. `len(palabra)` → `6`.
 
 #### Por qué funciona
 
-Los índices positivos empiezan en `0`; los negativos, en `-1` para el último carácter. El slice `[:4]` toma desde el principio hasta el índice `3`, porque el `4` se excluye.
+Los índices positivos empiezan en `0`; los negativos cuentan desde el final: `[-1]` es la última letra y `[-2]`, la penúltima. En el slice `[:4]`, el índice `4` queda excluido.
 
 #### Conceptos utilizados
 
@@ -349,16 +774,16 @@ Los índices positivos empiezan en `0`; los negativos, en `-1` para el último c
 
 #### Errores habituales
 
-- Creer que `[-2]` es la segunda letra: para eso es `[1]`.
-- Incluir el carácter de `fin` en un slice.
+- Confundir `[-2]` con la segunda letra: para eso es `[1]`.
+- Pensar que el límite final de un slice se incluye.
 
 </details>
 
 ### Ejercicio 2. Nivel 2 — Aplicación
 
-Crea `limpieza.py`: define `texto = '  HOLA Python  '`, quita los espacios, convierte a minúsculas, cambia `python` por `Python` y muestra el resultado con una f-string que incluya su longitud.
+Crea un archivo `limpieza.py`. Define `texto = ' HOLA Python '`, elimina los espacios de los extremos, convierte el texto a minúsculas, cambia `python` por `Python` y muestra el resultado con una f-string que incluya su longitud.
 
-**Criterios de aceptación:** la salida es `Resultado: hola Python (11 caracteres)`.
+**Criterio de aceptación:** la salida debe ser `Resultado: hola Python (11 caracteres)`.
 
 <details>
 <summary>Ver la solución del ejercicio 2</summary>
@@ -366,7 +791,7 @@ Crea `limpieza.py`: define `texto = '  HOLA Python  '`, quita los espacios, conv
 #### Resolución
 
 ```python
-texto = '  HOLA Python  '
+texto = ' HOLA Python '
 limpio = texto.strip().lower().replace('python', 'Python')
 
 print(f'Resultado: {limpio} ({len(limpio)} caracteres)')
@@ -380,7 +805,7 @@ Resultado: hola Python (11 caracteres)
 
 #### Por qué funciona
 
-Cada método devuelve una cadena nueva, así que se pueden encadenar. La f-string inserta `limpio` y el resultado de `len(limpio)` directamente en el mensaje.
+Cada método devuelve una cadena nueva, por eso podemos encadenarlos. La f-string inserta el texto limpio y el resultado de `len(limpio)`.
 
 #### Conceptos utilizados
 
@@ -390,8 +815,8 @@ Cada método devuelve una cadena nueva, así que se pueden encadenar. La f-strin
 
 #### Errores habituales
 
-- Escribir `texto = texto.strip()` y olvidar `lower()`.
-- Cambiar `Python` por `python` en `replace()`: el resultado sería todo minúsculas.
+- Olvidar alguno de los métodos.
+- Intentar sustituir `Python` después de convertirlo a minúsculas con una búsqueda que ya no coincide.
 
 </details>
 
@@ -405,7 +830,7 @@ nombre[0] = 'A'
 print(nombre)
 ```
 
-**Criterios de aceptación:** se nombra el `TypeError`, se explica la inmutabilidad y la salida final es `Ana`.
+**Criterios de aceptación:** debes identificar el `TypeError`, explicar la inmutabilidad y conseguir que la salida final sea `Ana`.
 
 <details>
 <summary>Ver la solución del ejercicio 3</summary>
@@ -434,7 +859,7 @@ Ana
 
 #### Por qué funciona
 
-`nombre[1:]` toma el resto de la cadena a partir del segundo carácter. Al concatenar `'A'` con ese trozo se crea una cadena nueva, que se guarda en la misma variable.
+`nombre[1:]` obtiene el resto de la cadena a partir del segundo carácter. Al concatenar `'A'` con ese trozo se crea una cadena nueva, que se guarda en la variable.
 
 #### Conceptos utilizados
 
@@ -443,16 +868,16 @@ Ana
 
 #### Errores habituales
 
+- Utilizar `upper()` sobre toda la cadena: produciría `ANA`, no `Ana`.
 - Usar `replace('a', 'A')`: cambiaría todas las `a`, no solo la primera.
-- Creer que el error se corrige con `upper()`: daría `ANA`, no `Ana`.
 
 </details>
 
-### Reto opcional
+### Reto opcional — Dividir y unir
 
 Con `datos = 'Ana,Luis,Marta'`, consigue la salida `Ana / Luis / Marta` usando `split()` y `join()` en dos líneas.
 
-**Criterio de aceptación:** la salida exacta, sin corchetes.
+**Criterio de aceptación:** la salida debe ser exacta y no debe incluir corchetes.
 
 <details>
 <summary>Ver la solución del reto opcional</summary>
@@ -474,7 +899,7 @@ Ana / Luis / Marta
 
 #### Por qué funciona
 
-`split(',')` produce tres partes y `join()` las une con el separador `' / '`. El separador de `join()` se escribe antes del punto, sobre la cadena que actúa como pegamento.
+`split(',')` produce las tres partes y `join()` las une usando el separador indicado. El separador de `join()` se escribe antes del punto, sobre la cadena que actúa como pegamento.
 
 #### Conceptos utilizados
 
@@ -483,42 +908,56 @@ Ana / Luis / Marta
 
 #### Errores habituales
 
-- Escribir `partes.join(' / ')`: los argumentos van al revés.
+- Escribir `partes.join(' / ')`: el separador se escribe antes del punto, no después.
 - Imprimir `partes` directamente: mostraría `['Ana', 'Luis', 'Marta']`.
 
 </details>
 
-## Integración con el proyecto longitudinal
+## 13. Integración con el proyecto longitudinal
 
-Todavía no corresponde. Cuando se abra el gestor de tareas, los títulos llegarán con espacios accidentales y habrá que normalizarlos con `strip()`; las etiquetas de estado usarán `lower()` y las fichas se compondrán con f-strings. Esta lección deja esas herramientas listas.
+Todavía no corresponde abrir el gestor de tareas. Cuando se abra, los títulos podrán llegar con espacios accidentales y habrá que normalizarlos con `strip()`; las etiquetas de estado usarán `lower()` y las fichas y resúmenes se compondrán con f-strings. Esta lección deja preparadas las herramientas para trabajar con texto de forma más fiable.
 
-## Resumen
+## 14. Resumen
 
 Ideas clave:
 
-- Una cadena se indexa desde `0`; los índices negativos cuentan desde el final.
-- `len()` da la longitud y `[inicio:fin]` extrae un trozo sin incluir `fin`.
-- Las cadenas son inmutables: los métodos devuelven otras nuevas.
-- `strip()`, `lower()`, `upper()`, `replace()`, `split()` y `join()` cubren las operaciones habituales.
-- Las f-strings insertan valores y permiten formatear números con `:.2f`.
+- Una cadena es una secuencia de caracteres y su tipo en Python es `str`.
+- Puedes delimitarla con comillas simples o dobles y utilizar secuencias de escape como `\n` y `\t`.
+- El operador `+` concatena cadenas y `*` las repite.
+- Los índices empiezan en cero; los negativos cuentan desde el final.
+- `len()` devuelve la longitud y `[inicio:fin]` extrae un fragmento sin incluir el límite final.
+- Las cadenas son inmutables: no puedes cambiar un carácter directamente.
+- `strip()`, `lower()`, `upper()`, `replace()`, `split()` y `join()` permiten realizar operaciones habituales.
+- Los métodos devuelven cadenas nuevas; debes guardar el resultado si quieres conservarlo.
+- Las f-strings insertan valores y permiten controlar la presentación de números con formatos como `:.2f` o `:.1f`.
 
-Comprueba que puedes:
+Comprueba que ya puedes:
 
-- Extraer una palabra con un slice.
-- Explicar por qué no se puede asignar a `texto[0]`.
-- Normalizar un texto con métodos encadenados.
-- Componer un mensaje con una f-string y dos decimales.
+- Extraer un carácter con un índice y una parte de una cadena con un slice.
+- Explicar por qué no puedes escribir `texto[0] = 'A'`.
+- Limpiar y normalizar texto utilizando métodos.
+- Dividir una cadena con `split()` y unir partes con `join()`.
+- Crear un mensaje con una f-string y mostrar dos decimales.
 
-## Mini-proyecto: ficha de usuario
+## 15. Mini-proyecto: ficha de usuario
 
-Crea `ficha.py`. Debe pedir nombre, apellido y correo; quitar espacios sobrantes; mostrar las iniciales en mayúscula; el correo en minúsculas; y una línea de resumen con una nota `8.5` formateada con un decimal.
+Vamos a combinar lo aprendido con algo de las lecciones anteriores.
 
-1. Pide los tres datos con `input()` y guárdalos en variables.
-2. Aplica `strip()` al guardar cada dato y `lower()` al correo.
-3. Calcula las iniciales con `nombre[0] + apellido[0]` y ponlas en mayúsculas.
-4. Muestra `Iniciales:`, `Correo:` y una f-string con el nombre completo y la nota.
+**Objetivo:** crear un programa que solicite el nombre, el apellido y el correo electrónico de una persona. Después limpiará los datos y mostrará una pequeña ficha.
+
+El programa debe:
+
+1. Pedir nombre, apellido y correo con `input()`.
+2. Eliminar los espacios sobrantes de cada dato.
+3. Convertir el correo a minúsculas.
+4. Obtener las iniciales en mayúsculas.
+5. Mostrar el nombre completo y una nota con un decimal.
+
+**Archivo:** `ficha.py`.
 
 **Criterios de aceptación:** con `ana`, `garcia` y `ANA@EJEMPLO.COM`, las iniciales son `AG`, el correo `ana@ejemplo.com` y la nota aparece como `8.5`. El programa no intenta modificar una cadena por índice.
+
+> **Advertencia:** este ejemplo supone que el nombre y el apellido no están vacíos. Más adelante aprenderemos a validar entradas para evitar errores cuando una persona no escriba algún dato.
 
 <details>
 <summary>Ver una posible solución del mini-proyecto</summary>
@@ -551,11 +990,11 @@ ana garcia — nota: 8.5
 
 #### Por qué funciona
 
-`strip()` se aplica al resultado de `input()`, antes de guardarlo, así que las iniciales no salen con espacios. `lower()` deja el correo en minúsculas. La f-string inserta el nombre completo y formatea la nota con un decimal mediante `:.1f`.
+`input()` recibe cada dato como una cadena. `strip()` se aplica al resultado de `input()` antes de guardarlo, así que las iniciales no salen con espacios. `lower()` normaliza el correo a minúsculas. Los índices `[0]` obtienen la primera letra de cada nombre y `upper()` las convierte en mayúsculas. La f-string presenta el nombre completo y `:.1f` muestra la nota con un decimal.
 
 #### Conceptos utilizados
 
-- `input()`, conversión y limpieza de texto.
+- `input()` y limpieza de texto.
 - `strip()`, `lower()` y `upper()`.
 - Índices y concatenación.
 - f-strings y formato de números.
@@ -570,9 +1009,11 @@ ana garcia — nota: 8.5
 
 ## Tu entrega o autoevaluación
 
-1. Ejecuta `ficha.py` con los datos de prueba y comprueba las tres líneas.
-2. Explica por qué `strip()` se aplica al recibir el dato y no al imprimirlo.
-3. Compara tus respuestas con las soluciones ocultas.
+1. Ejecuta `ficha.py` con los datos del ejemplo y comprueba las tres líneas de salida.
+2. Explica por qué aplicamos `strip()` al recibir cada dato y no solamente al imprimirlo.
+3. Explica por qué las iniciales se obtienen con índices y no intentando modificar los caracteres.
+4. Comprueba que el correo aparece en minúsculas y que la nota tiene un decimal.
+5. Compara tus respuestas con las soluciones ocultas.
 
 Criterios de revisión: uso correcto de índices y métodos, comprensión de la inmutabilidad, normalización del texto y formato de la f-string.
 

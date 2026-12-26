@@ -83,7 +83,14 @@ if intentos = 3:
     print('Tres intentos')
 ```
 
-Python no llega a ejecutarlo: es un error de sintaxis. En 3.14.7 el mensaje termina con `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?`. Una tercera fuente de fallos es comparar texto sin normalizar. `' HOLA '` no es igual a `'hola'`: tiene dos espacios y distinto caso. Si una rama `if` nunca se ejecuta, imprime de forma temporal `repr(variable)` para ver los espacios, y aplica `strip().lower()` al guardar la entrada.
+Python no llega a ejecutarlo: es un error de sintaxis, porque una asignación simple no puede ocupar el lugar de una condición. En 3.14.7 el mensaje termina con `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?`. Para comparar se escribe `==`:
+
+```python
+if intentos == 3:
+    print('Tres intentos')
+```
+
+Una tercera fuente de fallos es comparar texto sin normalizar. `' HOLA '` no es igual a `'hola'`: tiene dos espacios y distinto caso. Si una rama `if` nunca se ejecuta, imprime de forma temporal `repr(variable)` para ver los espacios, y aplica `strip().lower()` al guardar la entrada.
 
 ## Errores de bucle
 
@@ -116,7 +123,22 @@ El bucle no se cuelga para siempre si en algún momento llega texto, pero sí se
 | 1         | `''`    | cierta        | 0                    | 0                                   |
 | 2         | `'Ana'` | falsa         | 0                    | 1                                   |
 
-La corrección es actualizar el contador antes del `continue`, o mover `intentos = intentos + 1` justo después de leer la línea. La regla general es: **toda rama que vuelva a la condición debe dejar la variable lista para avanzar**.
+La corrección depende de qué queramos contar. Si cada entrada debe contar como intento, incrementa el contador justo después de leerla y antes del posible `continue`:
+
+```python
+intentos = 0
+
+while intentos < 3:
+    linea = input('Escribe algo: ').strip()
+    intentos = intentos + 1
+
+    if linea == '':
+        continue
+
+    print(f'Recibido: {linea}')
+```
+
+La regla general es: **cada camino que vuelva a la condición debe dejar la variable de control lista para avanzar**. Si las líneas vacías no debieran contar como intento, habría que llevar otro contador que distinguiera los intentos reales.
 
 **`break` en el lugar equivocado.** `break` sale del bucle entero, no solo del `if` que lo contiene. Si está mal indentado, el programa termina después de la primera iteración. Antes de moverlo, pregunta: «¿quiero salir del bucle o solo saltar esta vuelta?». Para saltar, usa `continue`.
 
@@ -136,7 +158,7 @@ while intentos < 3:
 
 La salida alterna `DEBUG intentos=1`, `Intento 1`, `DEBUG intentos=2` e `Intento 2`. Esto se llama **instrumentar** el código: insertar observaciones para ver lo que ocurre por dentro. El prefijo `DEBUG` permite encontrar y borrar después todas las líneas añadidas. Los `print()` de depuración no forman parte del resultado final: déjalos fuera del programa entregado.
 
-Para comparar texto, la instrumentación más útil es `print(repr(linea))`: `repr()` muestra el valor entre comillas y hace visibles los espacios que de otro modo pasan desapercibidos.
+Para comparar texto, la instrumentación más útil es `print(repr(linea))`: a diferencia de un `print(linea)` normal, `repr()` muestra el valor entre comillas y hace visibles los espacios y otros caracteres que de otro modo pasan desapercibidos, como un tabulador o un salto de línea.
 
 ## Ejemplo guiado
 
@@ -214,7 +236,13 @@ Fin del registro.
    print(f'Total de intentos: {intentos}')
    ```
 
-2. Antes de ejecutarlo, rellena una tabla con las columnas `iteración`, `intentos al entrar`, `intentos tras sumar 1`, `¿continue?` e `impresión`. Debe tener tres filas de iteración.
+2. Antes de ejecutarlo, rellena una tabla con las columnas `iteración`, `intentos al entrar`, `intentos tras sumar 1`, `¿continue?` e `impresión`. Debe tener tres filas de iteración. La tabla resuelta es:
+
+   | Iteración | `intentos` al entrar | `intentos` tras sumar 1 | `¿continue?` | Impresión               |
+   | --------- | -------------------- | ----------------------- | ------------ | ----------------------- |
+   | 1         | 0                    | 1                       | No           | `Intento registrado: 1` |
+   | 2         | 1                    | 2                       | Sí           | Ninguna                 |
+   | 3         | 2                    | 3                       | No           | `Intento registrado: 3` |
 
 3. Predice la salida y ejecútala:
 
@@ -226,13 +254,13 @@ Fin del registro.
 
 4. Cambia `continue` por `break`. Predice antes de ejecutar: solo aparece `Intento registrado: 1` y el total es `2`. Explica la diferencia con una frase: `continue` salta el `print()` de esa vuelta pero el bucle sigue; `break` termina el bucle en ese momento.
 
-**Resultado esperado:** tu tabla de tres filas debe mostrar que en la segunda iteración no hay impresión y que `intentos` acaba en `3`. Compara tu predicción del paso 4 con la salida real para comprobar que has trazado bien las dos palabras clave.
+**Resultado esperado:** tu tabla de tres filas debe coincidir con la tabla resuelta: en la segunda iteración no hay impresión y `intentos` acaba en `3`. Compara tu predicción del paso 4 con la salida real para comprobar que has trazado bien las dos palabras clave.
 
 **Errores previsibles y pistas:**
 
 - Si tu tabla tiene solo dos filas, has confundido «iteración» con «línea impresa».
 - Si crees que `continue` detiene el bucle, vuelve a leer la condición del `while` al final de esa iteración.
-- Si la salida con `break` muestra `Total de intentos: 3`, revisa que `intentos` se incrementa antes de la comparación.
+- Si la salida con `break` muestra un total distinto de `2`, revisa que `intentos` se incrementa antes de la comparación.
 
 ## Errores frecuentes y depuración
 
@@ -252,7 +280,7 @@ Fin del registro.
 - **Regla del lenguaje:** `break` termina el bucle; `continue` pasa a la siguiente iteración; la condición del `while` se evalúa antes de cada vuelta.
 - **Convención aceptada:** una fila de tabla por iteración y nombres de variable idénticos a los del código.
 - **Preferencia de estilo:** etiquetar los `print()` temporales con `DEBUG` para poder borrarlos de un vistazo.
-- **Decisión de contexto:** para programas cortos basta la tabla manual; cuando el código crezca, el depurador del editor —que vimos en la lección de hábitos— permite pausar y observar valores sin modificar el archivo.
+- **Decisión de contexto:** para programas cortos basta la tabla manual; cuando el código crezca, el depurador del editor permite pausar y observar valores sin modificar el archivo.
 
 Depurar no es probar cambios al azar hasta que la salida «parezca bien». Es formar una hipótesis —«creo que `intentos` vale 2 aquí»— y comprobarla con una traza. Ese hábito ahorra mucho tiempo cuando el programa deja de ser pequeño.
 
@@ -395,7 +423,7 @@ Con `< 3`, la condición se vuelve falsa cuando `intentos` llega a `3`, justo an
 #### Errores habituales
 
 - Cambiar el incremento a `intentos + 2`, que saltaría valores.
-- Inicializar `intentos = 0` sin ajustar la condición: volvería a salir `Intento 3`.
+- Inicializar `intentos = 0` sin ajustar la condición: saldría también `Intento 0`, con cuatro intentos.
 
 </details>
 
@@ -446,7 +474,7 @@ Valor: 1
 #### Errores habituales
 
 - Creer que `continue` reinicia `numero` a `0`.
-- Colocar el incremento después del `if`, lo que dejaría el contador atascado en `1` al usar `continue`.
+- Colocar el incremento después del `if`: al usar `continue`, el contador quedaría atascado en `2` y el bucle no terminaría.
 
 </details>
 
@@ -487,7 +515,7 @@ Ideas clave:
 - Una tabla de seguimiento tiene una fila por iteración y muestra también la condición del bucle.
 - Los errores de condición incluyen el error de una iteración y el uso de `=` en lugar de `==`.
 - `continue` vuelve a la condición; `break` sale del bucle.
-- Toda rama que use `continue` debe dejar avanzar la variable de control.
+- Cada camino que vuelva a la condición debe dejar la variable de control en un estado coherente con el avance que queremos.
 - Los `print()` con prefijo `DEBUG` son una forma temporal de confirmar una traza.
 
 Comprueba que puedes:
@@ -559,7 +587,7 @@ La tabla muestra que en la iteración de la opción `2` cambia `hecha1`, aunque 
 #### Errores habituales
 
 - Cambiar `hecha3 = True` por otra bandera: la opción `3` funcionaba y no debe tocarse.
-- Sustituir el `elif` por `if`: con la opción `1` se ejecutarían dos ramas.
+- Sacar `hecha2 = True` fuera de su rama: se marcaría la tarea 2 con cualquier opción.
 - Añadir un `break` para «arreglar» la salida: eso ocultaría el error y dejaría de procesar la opción `3`.
 
 </details>

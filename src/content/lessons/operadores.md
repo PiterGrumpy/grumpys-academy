@@ -8,23 +8,34 @@ order: 9
 
 # Operadores
 
-## Operadores aritméticos
+## ¿Qué es un operador?
 
-Un **operador** es un símbolo que combina valores —los **operandos**— para producir un resultado. Los aritméticos son los que ya has usado en el REPL para calcular:
+Imagina que estás organizando material para una clase. Puedes sumar lápices, repartirlos en cajas, comprobar si tienes suficientes o decidir si una tarea está terminada. Para expresar esas operaciones usamos **operadores**.
+
+Un operador es un símbolo o una palabra que combina uno o varios valores —llamados _operandos_— y produce un resultado. Por ejemplo, en `2 + 3`, el símbolo `+` es el operador y `2` y `3` son los operandos.
+
+En esta lección conocerás los operadores aritméticos, de comparación y lógicos, además de la asignación compuesta. Son herramientas que utilizaremos constantemente y que preparan el terreno para las condiciones y los bucles.
+
+## 1. Operadores aritméticos: hacer cálculos
+
+Son los operadores que ya conoces de las matemáticas. Trabajan principalmente con valores numéricos.
 
 | Operador | Nombre          | Ejemplo  | Resultado |
 | -------- | --------------- | -------- | --------- |
-| `+`      | suma            | `2 + 3`  | `5`       |
-| `-`      | resta           | `7 - 2`  | `5`       |
-| `*`      | multiplicación  | `3 * 4`  | `12`      |
-| `/`      | división        | `8 / 2`  | `4.0`     |
-| `//`     | división entera | `7 // 2` | `3`       |
-| `%`      | módulo o resto  | `7 % 2`  | `1`       |
-| `**`     | potenciación    | `2 ** 3` | `8`       |
+| `+`      | Suma            | `2 + 3`  | `5`       |
+| `-`      | Resta           | `7 - 2`  | `5`       |
+| `*`      | Multiplicación  | `3 * 4`  | `12`      |
+| `/`      | División        | `8 / 2`  | `4.0`     |
+| `//`     | División entera | `7 // 2` | `3`       |
+| `%`      | Módulo o resto  | `7 % 2`  | `1`       |
+| `**`     | Potenciación    | `2 ** 3` | `8`       |
 
-Todos funcionan con números. La división `/` siempre devuelve un `float`, incluso cuando el resultado es entero: `8 / 2` da `4.0`. Cuando necesitas un entero, usas `//`.
+Prueba este código:
 
 ```python
+print('Suma:', 2 + 3)
+print('Resta:', 7 - 2)
+print('Multiplicación:', 3 * 4)
 print('División:', 8 / 2)
 print('División entera:', 7 // 2)
 print('Resto:', 7 % 2)
@@ -34,20 +45,25 @@ print('Potencia:', 2 ** 3)
 Salida esperada:
 
 ```text
+Suma: 5
+Resta: 5
+Multiplicación: 12
 División: 4.0
 División entera: 3
 Resto: 1
 Potencia: 8
 ```
 
-## División entera y módulo en la práctica
+**Un detalle importante:** el operador `/` siempre devuelve un número decimal (`float`), incluso cuando la división es exacta. Por eso `8 / 2` produce `4.0`. Si necesitas el cociente entero, utiliza `//`.
 
-`//` y `%` Responden a dos preguntas distintas:
+### División entera y módulo: repartir y calcular lo que sobra
 
-- `total // tamano`: «¿cuántos grupos completos caben?».
-- `total % tamano`: «¿qué sobra después de formar esos grupos?».
+Estos dos operadores se entienden muy bien con un ejemplo cotidiano:
 
-Si tienes `23` bolígrafos y caben `5` por caja:
+- `total // tamano` responde: «¿Cuántos grupos completos puedo formar?».
+- `total % tamano` responde: «¿Cuántos elementos quedan sin agrupar?».
+
+Imagina que tienes 23 bolígrafos y quieres guardar 5 en cada caja:
 
 ```python
 boligrafos = 23
@@ -67,68 +83,120 @@ Cajas llenas: 4
 Bolígrafos sueltos: 3
 ```
 
-Cuatro cajas completas contienen `20` bolígrafos y quedan `3`. La división entera descarta la parte fraccionaria; el módulo recoge justo esa parte multiplicada por el tamaño del grupo.
+Puedes comprobar que el reparto es correcto reconstruyendo el total:
 
-> **Consejo:** para comprobar un módulo, vuelve a montar el total: `cajas * por_caja + sueltos` debe dar `23`.
+```python
+print(cajas * por_caja + sueltos)
+```
 
-## Precedencia y paréntesis
+El resultado debe ser `23`: cuatro cajas con cinco bolígrafos cada una, más tres bolígrafos sueltos. **Comprobar los cálculos** reconstruyendo el total ayuda a detectar errores.
 
-Cuando una expresión tiene varios operadores, Python no los aplica en el orden en que aparecen, sino según unas reglas de **precedencia**. La multiplicación y la división van antes que la suma y la resta:
+Esta pareja de operadores también es muy útil para convertir unidades. Por ejemplo, para transformar 135 minutos en horas y minutos, podemos dividir entre 60 y quedarnos con el resto:
+
+```python
+minutos_totales = 135
+horas = minutos_totales // 60
+minutos = minutos_totales % 60
+
+print(f'{horas} horas y {minutos} minutos')
+```
+
+Resultado: `2 horas y 15 minutos`.
+
+> **Consejo:** `//` y `%` sirven para agrupar, repartir y separar unidades. No los confundas con una operación de redondeo de importes o precios.
+
+## 2. Precedencia: ¿qué operación se hace primero?
+
+Cuando una expresión contiene varios operadores, Python necesita saber en qué orden calcularlos. No los ejecuta simplemente de izquierda a derecha: sigue unas reglas de **precedencia**.
+
+Por ejemplo:
 
 ```python
 print(2 + 3 * 4)
 print((2 + 3) * 4)
 ```
 
-Salida esperada:
+Salida:
 
 ```text
 14
 20
 ```
 
-En la primera línea se calcula `3 * 4` y después se suma `2`. En la segunda, los paréntesis obligan a sumar primero. Los paréntesis no cambian el tipo de resultado: solo agrupan.
+En la primera expresión, Python multiplica primero `3 * 4` y después suma `2`. En la segunda, los paréntesis indican que debe resolver `2 + 3` antes de multiplicar.
 
-Los operadores del mismo nivel se aplican de izquierda a derecha, salvo la potenciación. Si hay duda, añade paréntesis: hacer explícito el orden es más legible que memorizar la tabla completa.
+Como orientación, recuerda este orden general:
 
-## Operadores de comparación
+1. Paréntesis: `()`.
+2. Potenciación: `**`.
+3. Signos unarios, como `-x`.
+4. Multiplicación, división, división entera y módulo: `*`, `/`, `//`, `%`.
+5. Suma y resta: `+`, `-`.
+6. Comparaciones: `==`, `!=`, `<`, `>`, `<=`, `>=`.
+7. Operadores lógicos: `not`, `and`, `or`.
 
-Los operadores de comparación responden «sí» o «no» devolviendo un valor booleano:
+Los operadores del mismo nivel suelen evaluarse de izquierda a derecha, salvo la potenciación, que se agrupa de derecha a izquierda. Los paréntesis no cambian el tipo de resultado: solo agrupan y alteran el orden de evaluación. No necesitas memorizar ahora una tabla enorme: cuando el orden no resulte evidente, utiliza paréntesis.
+
+**Buena práctica:** escribe la expresión para que otra persona pueda entenderla de un vistazo. Los paréntesis no solo sirven para cambiar el cálculo; también hacen explícita tu intención.
+
+## 3. Operadores de comparación: hacer preguntas
+
+Los operadores de comparación permiten comparar dos valores. El resultado siempre es un booleano: `True` o `False`.
 
 | Operador | Significado   | Ejemplo  | Resultado |
 | -------- | ------------- | -------- | --------- |
-| `==`     | igual         | `3 == 3` | `True`    |
-| `!=`     | distinto      | `3 != 4` | `True`    |
-| `<`      | menor que     | `2 < 5`  | `True`    |
-| `>`      | mayor que     | `2 > 5`  | `False`   |
-| `<=`     | menor o igual | `3 <= 3` | `True`    |
-| `>=`     | mayor o igual | `4 >= 5` | `False`   |
+| `==`     | Igual que     | `3 == 3` | `True`    |
+| `!=`     | Distinto de   | `3 != 4` | `True`    |
+| `<`      | Menor que     | `2 < 5`  | `True`    |
+| `>`      | Mayor que     | `2 > 5`  | `False`   |
+| `<=`     | Menor o igual | `3 <= 3` | `True`    |
+| `>=`     | Mayor o igual | `4 >= 5` | `False`   |
+
+Veamos algunos ejemplos:
 
 ```python
-print('Igualdad:', 3 == 3)
-print('Desigualdad:', 3 != 4)
-print('Comparación:', 2 > 5)
+edad = 20
+
+print('¿Tiene 20 años?', edad == 20)
+print('¿Es menor de edad?', edad < 18)
+print('¿Tiene una edad distinta de 30?', edad != 30)
 ```
 
-Salida esperada:
+Resultado:
 
 ```text
-Igualdad: True
-Desigualdad: True
-Comparación: False
+¿Tiene 20 años? True
+¿Es menor de edad? False
+¿Tiene una edad distinta de 30? True
 ```
 
-Aquí vuelve la distinción importante de la lección de variables: `x = 3` guarda un valor, mientras que `x == 3` comprueba si el valor es `3`. Una asignación dentro de `print()` —`print(x = 3)`— no compara ni asigna la variable: Python lo interpreta como un argumento con nombre y se detiene con un `TypeError`.
+### No confundas `=` con `==`
 
-## Operadores lógicos
+Esta diferencia es fundamental:
 
-Los operadores lógicos combinan valores booleanos:
+- `=` es el operador de **asignación**: guarda un valor en una variable.
+- `==` es el operador de **comparación**: pregunta si dos valores son iguales.
 
-| Operador | Nombre | Ejemplo          | Resultado |
-| -------- | ------ | ---------------- | --------- |
-| `and`    | y      | `True and False` | `False`   |
-| `or`     | o      | `True or False`  | `True`    |
-| `not`    | no     | `not False`      | `True`    |
+```python
+edad = 20  # Guardamos 20 en edad
+print(edad == 20)  # Preguntamos si edad vale 20
+```
+
+La comparación muestra `True`. En cambio, escribir `print(edad = 21)` no es una comparación: Python interpreta que intentas pasar un argumento con nombre a `print()` y produce un `TypeError`. Si quieres cambiar la variable, hazlo en una instrucción separada: `edad = 21`.
+
+## 4. Operadores lógicos: combinar respuestas
+
+Las comparaciones permiten formular preguntas sencillas. Los operadores lógicos nos ayudan a combinar varias respuestas para construir condiciones más completas.
+
+Los tres operadores son:
+
+| Operador | Significado | ¿Cuándo devuelve `True`?                        |
+| -------- | ----------- | ----------------------------------------------- |
+| `and`    | Y           | Cuando las dos partes son verdaderas.           |
+| `or`     | O           | Cuando al menos una de las partes es verdadera. |
+| `not`    | No          | Cuando invierte el valor lógico.                |
+
+Ejemplo:
 
 ```python
 muchas_paginas = True
@@ -139,7 +207,7 @@ print(muchas_paginas or sin_errores)
 print(not sin_errores)
 ```
 
-Salida esperada:
+Salida:
 
 ```text
 True
@@ -147,13 +215,45 @@ True
 False
 ```
 
-`and` solo da `True` si ambas partes lo son; `or` da `True` si al menos una lo es; `not` invierte el valor. Estos operadores se usan mucho en condiciones, que llegarán en la siguiente unidad.
+Puedes pensarlo así:
 
-> **Nota opcional:** con valores que no son booleanos, `and` y `or` devuelven uno de los operandos en lugar de `True` o `False`. Esa regla depende de los valores verdaderos y falsos y se verá más adelante; por ahora, usa estos operadores solo con booleanos.
+- `and`: para que se cumpla todo, ambas condiciones deben ser verdaderas.
+- `or`: basta con que una de las condiciones sea verdadera.
+- `not`: cambia `True` por `False` y `False` por `True`.
 
-## Asignación compuesta
+Un ejemplo más cercano a un programa:
 
-Ya sabes incrementar un contador con `intentos = intentos + 1`. La **asignación compuesta** es la forma corta de escribirlo:
+```python
+edad = 22
+tiene_entrada = True
+
+puede_entrar = edad >= 18 and tiene_entrada
+print('¿Puede entrar?', puede_entrar)
+```
+
+La persona puede entrar si tiene al menos 18 años **y**, además, tiene entrada. La salida es:
+
+```text
+¿Puede entrar? True
+```
+
+Por ahora, utiliza `and`, `or` y `not` con valores booleanos y comparaciones. Más adelante veremos con detalle cómo Python interpreta otros tipos de valores en expresiones lógicas.
+
+> **Nota opcional:** con valores que no son booleanos, `and` y `or` devuelven uno de los operandos en lugar de `True` o `False`. Esa regla depende de los valores verdaderos y falsos y se estudiará en la unidad de control de flujo; por ahora, usa estos operadores con booleanos.
+
+## 5. Asignación compuesta: escribir menos sin cambiar el significado
+
+Imagina que llevas la cuenta de los intentos de un juego. Cada vez que alguien prueba, necesitas sumar uno al contador.
+
+La forma larga sería:
+
+```python
+intentos = 0
+intentos = intentos + 1
+print(intentos)
+```
+
+Python permite escribir lo mismo de una forma más breve:
 
 ```python
 intentos = 0
@@ -161,13 +261,9 @@ intentos += 1
 print(intentos)
 ```
 
-Salida esperada:
+El resultado es `1`. La instrucción `intentos += 1` significa: toma el valor actual de `intentos`, súmale uno y guarda el resultado de nuevo en esa variable.
 
-```text
-1
-```
-
-`intentos += 1` significa «toma el valor de `intentos`, súmale `1` y guarda el resultado en `intentos`». Equivale a la forma larga. Las demás operaciones aritméticas tienen su versión:
+Estas son algunas asignaciones compuestas habituales:
 
 | Forma larga  | Forma corta |
 | ------------ | ----------- |
@@ -177,16 +273,37 @@ Salida esperada:
 | `x = x / 2`  | `x /= 2`    |
 | `x = x // 2` | `x //= 2`   |
 | `x = x % 2`  | `x %= 2`    |
+| `x = x ** 2` | `x **= 2`   |
 
-La forma corta no cambia el resultado; solo evita escribir dos veces el nombre de la variable.
+La forma corta no es una operación distinta: es una manera cómoda de actualizar una variable. Es especialmente útil para contadores y acumuladores.
 
-## Ejemplo guiado
+## 6. Ejemplo guiado: preparar cajas de material
 
-**Problema:** repartir material en cajas y calcular cuántas faltan para guardarlo todo.
+Vamos a combinar varios operadores para resolver un problema completo.
 
-**Datos de entrada:** `23` bolígrafos y cajas de `5`.
+**Problema:** tenemos 23 bolígrafos y queremos guardarlos en cajas de 5. Necesitamos saber cuántas cajas llenamos, cuántos bolígrafos sobran y si hace falta abrir otra caja.
 
-**Estrategia:** calcular cajas llenas y suelto con `//` y `%`, y decidir si hace falta una caja más con una comparación.
+**Paso 1.** Guardamos los datos:
+
+```python
+boligrafos = 23
+por_caja = 5
+```
+
+**Paso 2.** Calculamos las cajas completas y el sobrante:
+
+```python
+cajas_llenas = boligrafos // por_caja
+sueltos = boligrafos % por_caja
+```
+
+**Paso 3.** Preguntamos si queda algún bolígrafo fuera:
+
+```python
+necesita_otra_caja = sueltos > 0
+```
+
+**Paso 4.** Mostramos los resultados y comprobamos el total:
 
 ```python
 boligrafos = 23
@@ -197,8 +314,8 @@ sueltos = boligrafos % por_caja
 necesita_otra_caja = sueltos > 0
 
 print('Cajas llenas:', cajas_llenas)
-print('Suelto:', sueltos)
-print('¿Otra caja?', necesita_otra_caja)
+print('Bolígrafos sueltos:', sueltos)
+print('¿Hace falta otra caja?', necesita_otra_caja)
 print('Comprobación:', cajas_llenas * por_caja + sueltos)
 ```
 
@@ -206,85 +323,136 @@ Salida esperada:
 
 ```text
 Cajas llenas: 4
-Suelto: 3
-¿Otra caja? True
+Bolígrafos sueltos: 3
+¿Hace falta otra caja? True
 Comprobación: 23
 ```
 
-**Lectura paso a paso:**
+Fíjate en cómo colaboran los operadores:
 
-- `boligrafos // por_caja` da `4` porque caben cuatro grupos completos.
-- `boligrafos % por_caja` da `3`, que es lo que sobra.
-- `sueltos > 0` es una comparación: devuelve `True` porque quedan tres.
-- La última línea reconstruye el total con `*` y `+` y confirma el reparto.
+- `//` cuenta los grupos completos.
+- `%` calcula lo que queda fuera.
+- `>` compara el sobrante con cero y devuelve un booleano.
+- `*` y `+` reconstruyen el total para comprobar el cálculo.
 
-**Modificación propuesta:** cambia `boligrafos` por `20`. Predice los tres primeros valores antes de ejecutar: con `0` sueltos, la comparación debe dar `False`.
+**Prueba a cambiar** `boligrafos` por `20`. Antes de ejecutar, predice qué ocurrirá: se llenarán cuatro cajas, no sobrará ningún bolígrafo y la comparación devolverá `False`.
 
-## Laboratorio práctico
+## 7. Laboratorio práctico: experimenta con operadores
 
-**Objetivo:** practicar precedencia, división entera, módulo y asignación compuesta.
+Ha llegado el momento de practicar. Crea un archivo llamado `operadores.py` en tu carpeta de proyecto.
 
-**Archivo:** `operadores.py` en tu carpeta de proyecto.
+### Paso 1. Comprueba los cálculos y la precedencia
 
-**Pasos:**
+Escribe y ejecuta:
 
-1. Crea el archivo con este contenido:
+```python
+print('Precedencia:', 2 + 3 * 4)
+print('Con paréntesis:', (2 + 3) * 4)
+print('División:', 8 / 2)
+print('Entera:', 7 // 2)
+print('Resto:', 7 % 2)
+```
 
-   ```python
-   print('Precedencia:', 2 + 3 * 4)
-   print('Con paréntesis:', (2 + 3) * 4)
-   print('División:', 8 / 2)
-   print('Entera:', 7 // 2)
-   print('Resto:', 7 % 2)
+Los resultados deben ser `14`, `20`, `4.0`, `3` y `1`.
 
-   minutos = 10
-   minutos += 5
-   print('Minutos:', minutos)
-   ```
+### Paso 2. Prueba la asignación compuesta
 
-2. Guarda y ejecuta. Compara cada línea con tu predicción.
-3. Añade `total = 17`, `por_grupo = 4` y muestra `total // por_grupo` y `total % por_grupo`.
-4. Añade `print(total == 17, total != 17, not (total == 17))`.
-5. Cambia `minutos += 5` por `minutos = minutos + 5` y comprueba que la salida no cambia.
+Añade:
 
-**Resultado esperado:** los cinco primeros valores son `14`, `20`, `4.0`, `3` y `1`; en el paso 3, `4` y `1`; en el paso 4, `True False False`.
+```python
+minutos = 10
+minutos += 5
+print('Minutos:', minutos)
+```
 
-**Cómo comprobarlo:** la comprobación del reparto del paso 3 debe cumplir `4 * 4 + 1 == 17`.
+El resultado debe ser `15`.
+
+### Paso 3. Combina división y módulo
+
+Añade:
+
+```python
+total = 17
+por_grupo = 4
+
+grupos = total // por_grupo
+resto = total % por_grupo
+
+print('Grupos:', grupos)
+print('Resto:', resto)
+print('Comprobación:', grupos * por_grupo + resto == total)
+```
+
+Deberías obtener 4 grupos, 1 elemento sobrante y `True` en la comprobación.
+
+### Paso 4. Compara valores
+
+Añade:
+
+```python
+print(total == 17, total != 17, not (total == 17))
+```
+
+La salida será:
+
+```text
+True False False
+```
+
+### Paso 5. Compara dos formas de actualizar una variable
+
+Prueba por separado estas dos versiones:
+
+```python
+minutos = 10
+minutos += 5
+print(minutos)
+```
+
+```python
+minutos = 10
+minutos = minutos + 5
+print(minutos)
+```
+
+Las dos deben mostrar `15`.
 
 **Errores previsibles y pistas:**
 
 - Si `8 / 2` muestra `4` sin decimal, estás usando `//` en lugar de `/`.
-- Si el resultado de `2 + 3 * 4` es `20`, falta respetar la precedencia o sobran paréntesis.
-- Si aparece `TypeError` al usar `and`, comprueba que ambos operandos son booleanos.
+- Si el resultado de `2 + 3 * 4` es `20`, sobra algún paréntesis o no se está respetando la precedencia.
+- Si la comprobación del paso 3 no da `True`, revisa si multiplicaste y sumaste en el orden correcto.
 
-## Errores frecuentes y depuración
+## 8. Errores frecuentes y cómo encontrarlos
 
-| Síntoma                                                 | Causa probable                           | Cómo localizarlo y corregirlo                     |
-| ------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------- |
-| `4` donde esperabas `4.0`                               | Se usó `//` en lugar de `/`              | Cambia el operador si necesitas decimales         |
-| `20` donde esperabas `14`                               | Los paréntesis cambiaron el orden        | Revisa si quieres `(2 + 3) * 4` o `2 + 3 * 4`     |
-| `TypeError: print() got an unexpected keyword argument` | Se escribió `print(x = 3)` para comparar | Usa `x == 3` dentro de `print()`                  |
-| `TypeError: unsupported operand type(s)`                | Se mezclaron texto y números con `+`     | Convierte el texto o usa `print()` con argumentos |
-| El módulo no es el esperado                             | Se confundió `//` con `%`                | `//` cuenta grupos; `%` muestra lo que sobra      |
+| Si ocurre esto...                                                 | Causa probable                                                    | Cómo solucionarlo                                                                                 |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Obtienes `4` en lugar de `4.0`.                                   | Has usado `//` en vez de `/`.                                     | Utiliza `/` si necesitas una división decimal.                                                    |
+| Obtienes `20` en lugar de `14`.                                   | Has agrupado la suma antes de multiplicar.                        | Revisa la expresión y sus paréntesis.                                                             |
+| Aparece un error al escribir `print(x = 3)`.                      | Has confundido asignación y comparación.                          | Utiliza `x == 3` para comparar o `x = 3` en una instrucción independiente para asignar.           |
+| Aparece `TypeError: can only concatenate str (not "int") to str`. | Has sumado texto y número con `+`.                                | Convierte con `str()`, usa una f-string o pasa los valores como argumentos separados a `print()`. |
+| El resto no coincide con lo esperado.                             | Has intercambiado `//` y `%`.                                     | Recuerda: `//` cuenta grupos completos y `%` calcula lo que sobra.                                |
+| Una expresión lógica no da el resultado esperado.                 | Has interpretado mal `and`, `or` o `not`.                         | Evalúa cada comparación por separado y después combina sus resultados.                            |
+| El resultado de una operación no es el tipo que esperabas.        | Los operandos tienen tipos distintos o has elegido otro operador. | Comprueba los valores y sus tipos con `type()`.                                                   |
 
-Cuando una expresión dé un valor inesperado, divídela en partes y muestra cada una con `print()`. Ver los resultados intermedios suele bastar para encontrar el operador equivocado.
+Cuando una expresión dé un resultado inesperado, divídela en partes y muestra los resultados intermedios con `print()`. Es una forma sencilla de localizar dónde está el problema.
 
-## Buenas prácticas y criterio profesional
+## 9. Buenas prácticas y criterio profesional
 
-- **Regla del lenguaje:** los operadores tienen precedencia, `/` devuelve decimal y las comparaciones devuelven booleanos.
-- **Convención aceptada:** usar paréntesis cuando el orden no sea evidente de un vistazo.
-- **Preferencia de estilo:** `contador += 1` en lugar de `contador = contador + 1`.
-- **Decisión de contexto:** `//` y `%` son útiles para repartir, agrupar y convertir unidades; no para redondear importes.
+- **Regla del lenguaje:** `/` devuelve un decimal; `//` calcula el cociente entero; `%` obtiene el resto. Las comparaciones devuelven booleanos y los operadores tienen precedencia.
+- **Convención aceptada:** usa paréntesis cuando el orden no sea evidente de un vistazo y distingue siempre `=` —asignar— de `==` —comparar—.
+- **Preferencia de estilo:** prefiere la asignación compuesta para actualizaciones sencillas (`contador += 1`) y nombres descriptivos como `por_caja` y `cajas_llenas`.
+- **Decisión de contexto:** `//` y `%` son útiles para repartir, agrupar y convertir unidades, no para redondear importes; comprueba los cálculos reconstruyendo el total.
 
-Escribir `2 + 3 * 4` está bien porque las reglas son estables, pero escribir `(2 + 3) * 4` cuando eso es lo que quieres decir evita que otra persona —incluido tú dentro de una semana— tenga que dudar.
+Escribir `2 + 3 * 4` está bien porque las reglas son estables, pero escribir `(2 + 3) * 4` cuando eso es lo que quieres decir evita que otra persona —incluido tú dentro de una semana— tenga que dudar. Un programa no solo debe funcionar: también debe poder leerse y mantenerse con facilidad.
 
-## Ejercicios
+## 10. Ejercicios
 
-Intenta cada ejercicio antes de abrir su solución.
+Intenta resolver cada ejercicio antes de abrir la solución. Lo importante es que predigas el resultado y después lo compruebes ejecutando el código.
 
 ### Ejercicio 1. Nivel 1 — Comprensión
 
-Predice el valor de cada expresión:
+Predice el resultado de estas expresiones:
 
 1. `9 / 2`
 2. `9 // 2`
@@ -292,22 +460,22 @@ Predice el valor de cada expresión:
 4. `2 + 3 * 2`
 5. `(2 + 3) * 2`
 
-**Criterios de aceptación:** cinco resultados correctos, con el punto decimal donde corresponda.
+**Criterio de aceptación:** cinco resultados correctos, incluyendo el decimal de la división.
 
 <details>
 <summary>Ver la solución del ejercicio 1</summary>
 
 #### Resolución
 
-1. `4.5`
-2. `4`
-3. `1`
-4. `8`
-5. `10`
+1. `9 / 2` → `4.5`.
+2. `9 // 2` → `4`.
+3. `9 % 2` → `1`.
+4. `2 + 3 * 2` → `8`, porque se multiplica antes de sumar.
+5. `(2 + 3) * 2` → `10`, porque los paréntesis fuerzan la suma primero.
 
 #### Por qué funciona
 
-`/` conserva la parte decimal, `//` se queda con la parte entera y `%` devuelve el resto. En la cuarta expresión, la multiplicación va antes que la suma; en la quinta, los paréntesis invierten el orden.
+`/` conserva la parte decimal, `//` se queda con el cociente entero y `%` devuelve el resto. En la cuarta expresión, la multiplicación tiene más precedencia que la suma; en la quinta, los paréntesis invierten el orden.
 
 #### Conceptos utilizados
 
@@ -317,16 +485,16 @@ Predice el valor de cada expresión:
 
 #### Errores habituales
 
-- Escribir `4` en el primer resultado.
+- Escribir `4` en lugar de `4.5` en el primer resultado.
 - Aplicar `2 + 3` antes que `3 * 2` en el cuarto.
 
 </details>
 
 ### Ejercicio 2. Nivel 2 — Aplicación
 
-Crea `reparto.py`: con `total = 29` y `por_fila = 6`, calcula cuántas filas completas se forman y cuántos elementos quedan sueltos. Muestra también la comprobación que reconstruye el total.
+Crea un archivo llamado `reparto.py`. Con `total = 29` y `por_fila = 6`, calcula cuántas filas completas puedes formar y cuántos elementos quedan sueltos. Muestra también una comprobación que reconstruya el total.
 
-**Criterios de aceptación:** `4` filas, `5` sueltos y comprobación `29`.
+**Criterio de aceptación:** 4 filas, 5 elementos sueltos y comprobación igual a 29.
 
 <details>
 <summary>Ver la solución del ejercicio 2</summary>
@@ -340,16 +508,16 @@ por_fila = 6
 filas = total // por_fila
 sueltos = total % por_fila
 
-print('Filas:', filas)
-print('Sueltos:', sueltos)
+print('Filas completas:', filas)
+print('Elementos sueltos:', sueltos)
 print('Comprobación:', filas * por_fila + sueltos)
 ```
 
 Salida esperada:
 
 ```text
-Filas: 4
-Sueltos: 5
+Filas completas: 4
+Elementos sueltos: 5
 Comprobación: 29
 ```
 
@@ -371,14 +539,16 @@ Comprobación: 29
 
 ### Ejercicio 3. Nivel 3 — Transferencia
 
-Corrige el error de estas dos líneas sin cambiar lo que pretenden comprobar:
+Corrige este código sin cambiar lo que pretende hacer:
 
 ```python
 edad = 20
 print(edad = 21)
 ```
 
-**Criterios de aceptación:** el programa muestra `False` y después `21`, usando una comparación y una reasignación separadas.
+El programa debe comprobar primero si la edad es 21 y, después, guardar 21 en la variable.
+
+**Criterio de aceptación:** muestra `False` y después `21`, utilizando comparación y asignación en instrucciones separadas.
 
 <details>
 <summary>Ver la solución del ejercicio 3</summary>
@@ -402,7 +572,7 @@ False
 
 #### Por qué funciona
 
-`==` compara y devuelve `False`; `=` asigna y no muestra nada. Separan dos intenciones distintas: preguntar y guardar.
+La primera instrucción pregunta si la edad vale 21 y devuelve `False`. La segunda asigna `21` a la variable. `==` compara y no modifica el valor; `=` asigna y no muestra nada por sí solo.
 
 #### Conceptos utilizados
 
@@ -418,7 +588,7 @@ False
 
 ### Reto opcional
 
-Usando solo asignación compuesta, lleva `cantidad` de `1` a `8` en tres líneas como máximo, sin escribir el número `8` directamente.
+Usando solo asignación compuesta, lleva `cantidad` desde 1 hasta 8 en tres líneas como máximo, sin escribir el número 8 directamente.
 
 **Criterio de aceptación:** la última línea muestra `8`.
 
@@ -429,8 +599,8 @@ Usando solo asignación compuesta, lleva `cantidad` de `1` a `8` en tres líneas
 
 ```python
 cantidad = 1
-cantidad += 3
 cantidad *= 2
+cantidad *= 4
 print(cantidad)
 ```
 
@@ -442,7 +612,7 @@ Salida esperada:
 
 #### Por qué funciona
 
-`1 + 3` da `4` y `4 * 2` da `8`. Cada asignación compuesta toma el valor anterior y guarda el resultado.
+Primero duplicamos `1` y obtenemos `2`. Después multiplicamos por `4` y llegamos a `8`. Cada asignación compuesta toma el valor anterior y guarda el resultado en la misma variable.
 
 #### Conceptos utilizados
 
@@ -458,17 +628,23 @@ Salida esperada:
 
 ## Integración con el proyecto longitudinal
 
-Todavía no corresponde. Los operadores preparan dos piezas del futuro gestor de tareas: contar tasks con `+= 1` y comparar prioridades con `<` o `>`. Las condiciones que usarán esas comparaciones se estudian en la siguiente unidad.
+Todavía no vamos a construir condiciones completas, pero ya tenemos las piezas necesarias para el futuro gestor de tareas:
+
+- Los operadores de comparación nos permitirán comprobar si una tarea está terminada o si una prioridad es mayor que otra.
+- Los operadores lógicos nos permitirán combinar requisitos, por ejemplo, comprobar que una tarea está pendiente **y** que tiene prioridad alta.
+- La asignación compuesta nos servirá para contar tareas con instrucciones como `contador += 1`.
+
+En la siguiente unidad veremos cómo utilizar estas expresiones para que un programa tome decisiones.
 
 ## Resumen
 
 Ideas clave:
 
 - `/` da decimal; `//` da entero; `%` da el resto.
-- La multiplicación va antes que la suma; los paréntesis fuerzan el orden.
-- `==` compara y devuelve booleano; `=` asigna.
+- La multiplicación y la división van antes que la suma y la resta; los paréntesis fuerzan el orden y la potenciación se agrupa de derecha a izquierda.
+- `==` compara y devuelve un booleano; `=` asigna.
 - `and`, `or` y `not` combinan booleanos.
-- `x += 1` es la forma corta de `x = x + 1`.
+- `x += 1` es la forma corta de `x = x + 1`; también existen `-=`, `*=`, `/=`, `//=`, `%=` y `**=`.
 
 Comprueba que puedes:
 
@@ -479,14 +655,31 @@ Comprueba que puedes:
 
 ## Mini-proyecto: conversor de unidades
 
-Crea `conversiones.py` con dos conversiones usando datos fijos.Primero, convierte `135` minutos en horas y minutos. Después, convierte `25` grados Celsius a Fahrenheit con la fórmula `grados_c * 9 / 5 + 32`. Muestra cada resultado con una etiqueta.
+Vamos a crear un programa pequeño que convierta minutos en horas y minutos, y grados Celsius en Fahrenheit. Así practicaremos división entera, módulo, multiplicación, división y suma.
 
-1. Define `minutos_totales = 135` y calcula horas con `// 60` y minutos con `% 60`.
-2. Define `grados_c = 25` y calcula `grados_f` con la fórmula indicada.
-3. Muestra ambos resultados con `print()` y etiquetas.
-4. Cambia `minutos_totales` por `120` y comprueba que los minutos sueltos pasan a `0`.
+Crea un archivo llamado `conversiones.py`.
 
-**Criterios de aceptación:** `135` minutos dan `2` horas y `15` minutos; `25` Celsius dan `77.0` Fahrenheit; el programa sigue funcionando tras el cambio a `120`.
+**Parte 1. Convertir minutos**
+
+- Define `minutos_totales = 135`.
+- Calcula las horas completas usando `// 60`.
+- Calcula los minutos restantes usando `% 60`.
+
+**Parte 2. Convertir temperatura**
+
+- Define `grados_c = 25`.
+- Calcula Fahrenheit con la fórmula `grados_c * 9 / 5 + 32`.
+- Muestra los dos resultados con etiquetas claras.
+
+**Parte 3. Experimenta**
+
+Cambia `minutos_totales` por `120` y comprueba que los minutos restantes pasan a cero.
+
+**Criterios de aceptación:**
+
+- 135 minutos deben dar 2 horas y 15 minutos.
+- 25 grados Celsius deben dar 77.0 grados Fahrenheit.
+- Con 120 minutos, el resultado debe ser 2 horas y 0 minutos.
 
 <details>
 <summary>Ver una posible solución del mini-proyecto</summary>
@@ -501,22 +694,18 @@ minutos = minutos_totales % 60
 grados_c = 25
 grados_f = grados_c * 9 / 5 + 32
 
-print('Horas:', horas)
-print('Minutos:', minutos)
-print('Grados Celsius:', grados_c)
-print('Grados Fahrenheit:', grados_f)
+print(f'{minutos_totales} minutos son {horas} horas y {minutos} minutos')
+print(f'{grados_c} °C equivalen a {grados_f} °F')
 ```
 
-Salida esperada:
+Al ejecutar el programa obtendrás:
 
 ```text
-Horas: 2
-Minutos: 15
-Grados Celsius: 25
-Grados Fahrenheit: 77.0
+135 minutos son 2 horas y 15 minutos
+25 °C equivalen a 77.0 °F
 ```
 
-Con `minutos_totales = 120`, las dos primeras líneas muestran `2` y `0`.
+Con `minutos_totales = 120`, la primera línea pasa a ser `120 minutos son 2 horas y 0 minutos`.
 
 #### Por qué funciona
 
@@ -526,7 +715,7 @@ Con `minutos_totales = 120`, las dos primeras líneas muestran `2` y `0`.
 
 - División entera y módulo.
 - Precedencia y división con decimales.
-- Variables y `print()` con etiquetas.
+- Variables, `print()` y f-strings.
 
 #### Errores habituales
 
@@ -538,7 +727,7 @@ Con `minutos_totales = 120`, las dos primeras líneas muestran `2` y `0`.
 
 ## Tu entrega o autoevaluación
 
-1. Ejecuta `conversiones.py` y comprueba los cuatro valores.
+1. Ejecuta `conversiones.py` con los valores propuestos y comprueba los resultados de las tres pruebas.
 2. Explica por qué `//` y `%` responden a preguntas distintas.
 3. Compara tus respuestas con las soluciones ocultas.
 
