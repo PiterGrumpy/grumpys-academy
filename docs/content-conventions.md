@@ -30,7 +30,7 @@ unit: 'Primeros Pasos' # opcional, string: nombre público de la unidad
 
 Los campos se ampliarán solo cuando un contenido real lo exija. No se añadirán metadatos especulativos.
 
-El campo opcional `unit` guarda el nombre representativo de la unidad, sin códigos `U` ni `L`. La página del curso genera un desplegable `<details>` por unidad usando ese nombre como `<summary>` (ADR 0015). En Python, las cinco lecciones iniciales usan `Antes de empezar`, las seis de sintaxis, valores y variables usan `Primeros Pasos`, las seis de control de flujo usan `Control de flujo`, las seis de colecciones y estructuras de datos usan `Colecciones de datos` y la lección «Definir e invocar funciones» abre `Funciones y diseño modular`. Las lecciones que no declaran `unit` —por ahora las del curso de R— se muestran en una lista plana. Para publicar una unidad nueva basta con dar el mismo `unit` a sus lecciones; no se edita la ruta ni la interfaz.
+El campo opcional `unit` guarda el nombre representativo de la unidad, sin códigos `U` ni `L`. La página del curso genera un desplegable `<details>` por unidad usando ese nombre como `<summary>` (ADR 0015). En Python, las cinco lecciones iniciales usan `Antes de empezar`, las seis de sintaxis, valores y variables usan `Primeros Pasos`, las seis de control de flujo usan `Control de flujo`, las seis de colecciones y estructuras de datos usan `Colecciones de datos` y las siete de funciones, alcance, descomposición, funciones como valores y módulos y paquetes usan `Funciones y diseño modular`. Las lecciones que no declaran `unit` —por ahora las del curso de R— se muestran en una lista plana. Para publicar una unidad nueva basta con dar el mismo `unit` a sus lecciones; no se edita la ruta ni la interfaz.
 
 ## Organización
 
@@ -53,8 +53,9 @@ No existe todavía una colección de módulos. Si el curso crece, se documentar�
 - Cada lección termina con un único apartado `## Mini-proyecto`: enunciado integrador, criterios de aceptación y solución oculta. No se usan listas de preguntas de recuperación como cierre. Decisión en [ADR 0008](decisions/0008-ancho-miniproyecto-y-navegacion-de-lecciones.md).
 - Tablas Markdown solo cuando la comparación aporte claridad.
 - Imágenes con texto alternativo que explique la idea ilustrada; solo se usan SVG alojados en `public/images/`.
+- Los vídeos complementarios se incrustan con un `iframe` de YouTube dentro de `.lesson-video`, con `loading="lazy"` y un `title` descriptivo; la lección conserva todo el texto como alternativa. Decisiones en [ADR 0019](decisions/0019-video-de-youtube-en-la-leccion-de-anatomia.md) y [ADR 0020](decisions/0020-videos-en-cuatro-lecciones-de-python.md).
 - El texto alternativo no empieza por «imagen de» y describe el contenido, por ejemplo: `![Esquema de un vector y una matriz con sus celdas](/images/vectores-matrices.svg)`.
-- Sin HTML inline salvo los bloques nativos necesarios (por ejemplo, `details`).
+- Sin HTML inline salvo los bloques nativos necesarios (`details` y los contenedores de vídeo incrustado).
 
 ## Elementos pedagógicos
 
