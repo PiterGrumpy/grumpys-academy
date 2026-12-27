@@ -18,6 +18,7 @@ order: 9
     allowfullscreen
   ></iframe>
 </div>
+
 ## ¿Qué es un operador?
 
 Imagina que estás organizando material para una clase. Puedes sumar lápices, repartirlos en cajas, comprobar si tienes suficientes o decidir si una tarea está terminada. Para expresar esas operaciones usamos **operadores**.
