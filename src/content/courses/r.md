@@ -1,6 +1,7 @@
 ---
 title: 'Introducción a R'
 description: 'Curso de R desde la instalación hasta el análisis de datos: vectores, dataframes, control de flujo, funciones, dplyr, gráficos y bases de datos.'
+order: 1
 image: '/images/r-logo.svg'
 ---
 

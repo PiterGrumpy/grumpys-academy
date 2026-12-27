@@ -61,32 +61,39 @@ const desplegables = Array.from(unidades, ([nombre, grupo]) => ({
     </nav>
     <h1>{course.data.title}</h1>
     <p>{course.data.description}</p>
-    <h2>Lecciones</h2>
     {
-      desplegables.map(({ nombre, lecciones }) => (
-        <details class="course-units">
-          <summary>{nombre}</summary>
-          <ol class="resource-list">
-            {lecciones.map((lesson) => (
-              <li>
-                <a href={`/cursos/${course.id}/${lesson.id}/`}>{lesson.data.title}</a>
-                <p>{lesson.data.description}</p>
-              </li>
-            ))}
-          </ol>
-        </details>
-      ))
-    }
-    {
-      leccionesSinUnidad.length > 0 && (
-        <ol class="resource-list">
-          {leccionesSinUnidad.map((lesson) => (
-            <li>
-              <a href={`/cursos/${course.id}/${lesson.id}/`}>{lesson.data.title}</a>
-              <p>{lesson.data.description}</p>
-            </li>
+      lessons.length === 0 ? (
+        <p class="page-lead">
+          Este curso está en preparación: su itinerario ya está definido y sus lecciones se
+          publicarán cuando se desarrollen.
+        </p>
+      ) : (
+        <>
+          <h2>Lecciones</h2>
+          {desplegables.map(({ nombre, lecciones }) => (
+            <details class="course-units">
+              <summary>{nombre}</summary>
+              <ol class="resource-list">
+                {lecciones.map((lesson) => (
+                  <li>
+                    <a href={`/cursos/${course.id}/${lesson.id}/`}>{lesson.data.title}</a>
+                    <p>{lesson.data.description}</p>
+                  </li>
+                ))}
+              </ol>
+            </details>
           ))}
-        </ol>
+          {leccionesSinUnidad.length > 0 && (
+            <ol class="resource-list">
+              {leccionesSinUnidad.map((lesson) => (
+                <li>
+                  <a href={`/cursos/${course.id}/${lesson.id}/`}>{lesson.data.title}</a>
+                  <p>{lesson.data.description}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )
     }
   </main>

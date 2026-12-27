@@ -8,6 +8,16 @@ order: 9
 
 # Operadores
 
+<div class="lesson-video">
+  <iframe
+    src="https://www.youtube.com/embed/hVUxoUN4mjc?si=AAGRB1zBFKK02gHA"
+    title="Vídeo: Operadores"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+</div>
 ## ¿Qué es un operador?
 
 Imagina que estás organizando material para una clase. Puedes sumar lápices, repartirlos en cajas, comprobar si tienes suficientes o decidir si una tarea está terminada. Para expresar esas operaciones usamos **operadores**.

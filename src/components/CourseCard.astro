@@ -8,7 +8,8 @@ interface Props {
 }
 
 const { course, lessonCount, accent } = Astro.props;
-const lessonLabel = lessonCount === 1 ? 'lección' : 'lecciones';
+const lessonLabel =
+  lessonCount === 0 ? 'En preparación' : `${lessonCount} ${lessonCount === 1 ? 'lección' : 'lecciones'}`;
 ---
 
 <article class="course-card" style={`--card-accent: ${accent}`}>
@@ -22,7 +23,7 @@ const lessonLabel = lessonCount === 1 ? 'lección' : 'lecciones';
       }
       <div class="course-card__heading">
         <h3 class="course-card__title">{course.data.title}</h3>
-        <p class="course-card__meta">{lessonCount} {lessonLabel}</p>
+        <p class="course-card__meta">{lessonLabel}</p>
       </div>
     </div>
     <p class="course-card__description">{course.data.description}</p>

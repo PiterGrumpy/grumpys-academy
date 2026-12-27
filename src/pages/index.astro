@@ -8,7 +8,11 @@ const [courses, lessons] = await Promise.all([getCollection('courses'), getColle
 const accents = ['var(--color-accent)', 'var(--color-accent-2)', 'var(--color-accent-3)'];
 
 const courseCards = [...courses]
-  .sort((a, b) => a.id.localeCompare(b.id, 'es'))
+  .sort(
+    (a, b) =>
+      (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER) ||
+      a.id.localeCompare(b.id, 'es'),
+  )
   .map((course, index) => ({
     course,
     lessonCount: lessons.filter((lesson) => lesson.data.course === course.id).length,

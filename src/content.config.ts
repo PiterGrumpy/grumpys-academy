@@ -7,6 +7,8 @@ const courses = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    // Posición del curso en el grid; a igualdad, se ordena por id.
+    order: z.number().int().positive().optional(),
     // Ruta del logo opcional en public/images/.
     image: z.string().optional(),
   }),
