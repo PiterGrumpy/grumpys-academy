@@ -19,7 +19,6 @@ order: 7
   ></iframe>
 </div>
 
-
 ## Qué es una variable
 
 Una **variable** es un nombre que usamos para referirnos a un valor. Se crea con una **asignación**: el nombre, un signo `=` y la expresión cuyo valor queremos guardar.

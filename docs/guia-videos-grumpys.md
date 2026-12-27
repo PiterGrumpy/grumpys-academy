@@ -4,21 +4,23 @@ Documento para Claude. Con esta guía, los dos logos, el audio y el guion se gen
 
 ## 1. Qué hay que adjuntar
 
-| Archivo | Obligatorio | Nota |
-|---|---|---|
-| Esta guía | Sí | |
-| Audio | Sí | Un MP3 o varios numerados (`1.mp3`, `2.mp3`…), en orden |
-| Guion o lección (`.md`/`.txt`) | Sí | Fuente de los textos, ejemplos y salidas |
-| `grumpys-logo.png` | Sí | Logo completo, fondo transparente |
-| `python-logo.svg` | Sí | Se convierte a `py.png` |
+| Archivo                        | Obligatorio | Nota                                                    |
+| ------------------------------ | ----------- | ------------------------------------------------------- |
+| Esta guía                      | Sí          |                                                         |
+| Audio                          | Sí          | Un MP3 o varios numerados (`1.mp3`, `2.mp3`…), en orden |
+| Guion o lección (`.md`/`.txt`) | Sí          | Fuente de los textos, ejemplos y salidas                |
+| `grumpys-logo.png`             | Sí          | Logo completo, fondo transparente                       |
+| `python-logo.svg`              | Sí          | Se convierte a `py.png`                                 |
 
 Petición tipo: «Sigue la guía y genera el vídeo de esta lección».
 
 ## 2. Entregables
+
 1. `<slug>.mp4`: 1920×1080, 30 fps, H.264 + AAC, voz a −16 LUFS.
 2. `descripcion-<slug>.md` (plantilla en la sección 8).
 
 ## 3. Estilo visual
+
 Es la estética aprobada como punto de partida en estos vídeos. No es copia exacta del diseño Remotion original: si se aportan `components.tsx`, `theme.ts` o capturas, mandan sobre esta sección.
 
 - Fondo `#F6F8FB` con rejilla de puntos. Cabecera blanca de 128 px: logo de Python y «Python · Primeros Pasos» (cambiar según la unidad) a la izquierda, logo de Grumpy's a la derecha.
@@ -30,9 +32,11 @@ Es la estética aprobada como punto de partida en estos vídeos. No es copia exa
 - Animación sobria: cada elemento aparece (0,4 s) cuando la voz lo nombra; resaltado de la línea de código en curso.
 
 ## 4. Estructura del vídeo
+
 Intro (título y temas) → conceptos en el orden del guion → ejemplo guiado → errores (si el guion los trata) → resumen → mini-proyecto sin voz (8 s) → outro con logo (6 s).
 
 ## 5. Proceso
+
 1. Leer la lección/guion entero. Comprobar que ejemplos y salidas son correctos ejecutándolos en Python; avisar de cualquier discrepancia.
 2. Medir duraciones y pausas con `ffprobe` y `silencedetect`.
 3. Transcribir con `transcribir.py` para saber en qué segundo se dice cada cosa:
@@ -48,29 +52,32 @@ Intro (título y temas) → conceptos en el orden del guion → ejemplo guiado �
 7. `python3 motor.py go`. Si imprime `PENDIENTE`, repetir hasta `HECHO`. Antes de volver a renderizar tras un cambio, borrar `seg*.mp4`.
 
 ## 6. Cómo escribir las escenas
+
 `c(i, s)` es el segundo `s` del audio número `i`. `END` es el final de la voz.
 
-| Función | Uso |
-|---|---|
-| `scene(inicio, antetítulo, título, color, entradilla, E)` | Declara una escena; en orden cronológico |
-| `T(at,x,y,texto,size,color,fuente)` | Texto. Fuentes: `b`, `r`, `m`, `mb` |
-| `code(at,y,[(at,línea)],x,w,size,hl=[(desde,hasta,índice)])` | Panel de código |
-| `out(at,y,[(at,línea)],x,w,size)` | Salida |
-| `note(at,x,y,título,[líneas],color,w)` | Tarjeta |
-| `cells(at,y,palabra,x,s,neg,marks)` | Casillas con índices |
-| `R(at,caja,fill,outline,r)` | Rectángulo |
+| Función                                                      | Uso                                      |
+| ------------------------------------------------------------ | ---------------------------------------- |
+| `scene(inicio, antetítulo, título, color, entradilla, E)`    | Declara una escena; en orden cronológico |
+| `T(at,x,y,texto,size,color,fuente)`                          | Texto. Fuentes: `b`, `r`, `m`, `mb`      |
+| `code(at,y,[(at,línea)],x,w,size,hl=[(desde,hasta,índice)])` | Panel de código                          |
+| `out(at,y,[(at,línea)],x,w,size)`                            | Salida                                   |
+| `note(at,x,y,título,[líneas],color,w)`                       | Tarjeta                                  |
+| `cells(at,y,palabra,x,s,neg,marks)`                          | Casillas con índices                     |
+| `R(at,caja,fill,outline,r)`                                  | Rectángulo                               |
 
 Para diseños nuevos (etiquetas unidas a valores, rejilla de errores) se combinan `R` y `T`.
 
 Reglas de maquetación: código a la izquierda (ancho ~960), salida y notas a la derecha (x=1160, ancho 610). Nada por debajo de y=1040. Máximo 7 líneas por panel. Las barras invertidas van dobladas en Python (`'\\n'`).
 
 ## 7. Cuidados
+
 - La voz manda: las escenas cambian cuando cambia la locución, nunca con duraciones fijas. Un desfase así ya ocurrió en el montaje de «Variables y asignación».
 - La transcripción confunde símbolos y código («2.3» por `[:3]`, «Aper» por `upper`). Los textos en pantalla salen del guion, no de la transcripción.
 - No inventar ejemplos; lo que se añada se indica al entregar.
 - Revisar fotogramas no equivale a ver el vídeo con sonido: decirlo al entregar.
 
 ## 8. Plantilla de la descripción
+
 ```
 # <Título>
 <Gancho de 1–2 frases>

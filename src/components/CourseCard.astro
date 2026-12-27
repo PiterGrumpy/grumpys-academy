@@ -17,13 +17,7 @@ const lessonLabel = lessonCount === 1 ? 'lección' : 'lecciones';
       {
         course.data.image ? (
           /* El logo es decorativo: el título del curso ya está en la tarjeta. */
-          <img
-            class="course-card__logo"
-            src={course.data.image}
-            alt=""
-            
-            loading="lazy"
-          />
+          <img class="course-card__logo" src={course.data.image} alt="" loading="lazy" />
         ) : null
       }
       <div class="course-card__heading">
